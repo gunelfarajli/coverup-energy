@@ -1,6 +1,10 @@
-pip-cache/
 docker/coverup-runner.tar
-docker/coverup-runner.tar.bz2
-output/cm.gpt4o-v2/
-coverup-gpt4o-mini.log
-config/common.sh
+output/cm.gpt4o-v2/ansible/coverup-log-1
+output/cm.gpt4o-v2/ansible/coverup-log-2
+output/cm.gpt4o-v2/ansible/coverup-log-3
+output/cm.gpt4o-v2-no-coverage/ansible/coverup-log-1
+output/cm.gpt4o-v2-no-coverage/ansible/coverup-log-2
+output/cm.gpt4o-v2-no-coverage/ansible/coverup-log-3
+codamosa/replication/processed-data/big-cc-final.pkl
+codamosa/replication/processed-data/similarity_analysis_info.pkl
+codamosa/replication/docker-images/
