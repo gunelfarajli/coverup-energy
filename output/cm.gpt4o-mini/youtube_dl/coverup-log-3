@@ -1,0 +1,258 @@
+---- 2026-05-06T23:28:47 startup ----
+Command: /usr/local/bin/coverup --model gpt-4o-mini --max-time 60 --disable-polluting --source-dir ./youtube_dl --tests-dir coverup-tests --save-coverage-to coverage --pytest-args  --rootdir . -c /dev/null --log-file coverup-log-3 --checkpoint coverup-ckpt.json youtube_dl/downloader/http.py youtube_dl/extractor/archiveorg.py youtube_dl/postprocessor/common.py
+---- 2026-05-06T23:30:01 youtube_dl/downloader/http.py:28-364 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from youtube_dl/downloader/http.py, does not achieve full coverage:\nwhen tested, lines 28-364 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n            import errno\n            import os\n            import socket\n            import time\n            import random\n            import re\n            from youtube_dl.compat import compat_str, compat_urllib_error\n            from youtube_dl.utils import ContentTooShortError, encodeFilename, int_or_none, sanitize_open, sanitized_Request, write_xattr, XAttrMetadataError, XAttrUnavailableError\n            class HttpFD(FileDownloader):\n        28:     def real_download(self, filename, info_dict):\n        29:         url = info_dict['url']\n            \n        31:         class DownloadContext(dict):\n        32:             __getattr__ = dict.get\n        33:             __setattr__ = dict.__setitem__\n        34:             __delattr__ = dict.__delitem__\n            \n        36:         ctx = DownloadContext()\n        37:         ctx.filename = filename\n        38:         ctx.tmpfilename = self.temp_name(filename)\n        39:         ctx.stream = None\n            \n                    # Do not include the Accept-Encoding header\n        42:         headers = {'Youtubedl-no-compression': 'True'}\n        43:         add_headers = info_dict.get('http_headers')\n        44:         if add_headers:\n        45:             headers.update(add_headers)\n            \n        47:         is_test = self.params.get('test', False)\n        48:         chunk_size = self._TEST_FILE_SIZE if is_test else (\n        49:             info_dict.get('downloader_options', {}).get('http_chunk_size')\n        50:             or self.params.get('http_chunk_size') or 0)\n            \n        52:         ctx.open_mode = 'wb'\n        53:         ctx.resume_len = 0\n        54:         ctx.data_len = None\n        55:         ctx.block_size = self.params.get('buffersize', 1024)\n        56:         ctx.start_time = time.time()\n        57:         ctx.chunk_size = None\n            \n        59:         if self.params.get('continuedl', True):\n                        # Establish possible resume length\n        61:             if os.path.isfile(encodeFilename(ctx.tmpfilename)):\n        62:                 ctx.resume_len = os.path.getsize(\n        63:                     encodeFilename(ctx.tmpfilename))\n            \n        65:         ctx.is_resume = ctx.resume_len > 0\n            \n        67:         count = 0\n        68:         retries = self.params.get('retries', 0)\n            \n        70:         class SucceedDownload(Exception):\n        71:             pass\n            \n        73:         class RetryDownload(Exception):\n        74:             def __init__(self, source_error):\n        75:                 self.source_error = source_error\n            \n        77:         class NextFragment(Exception):\n        78:             pass\n            \n        80:         def set_range(req, start, end):\n        81:             range_header = 'bytes=%d-' % start\n        82:             if end:\n        83:                 range_header += compat_str(end)\n        84:             req.add_header('Range', range_header)\n            \n        86:         def establish_connection():\n        87:             ctx.chunk_size = (random.randint(int(chunk_size * 0.95), chunk_size)\n        88:                               if not is_test and chunk_size else chunk_size)\n        89:             if ctx.resume_len > 0:\n        90:                 range_start = ctx.resume_len\n        91:                 if ctx.is_resume:\n        92:                     self.report_resuming_byte(ctx.resume_len)\n        93:                 ctx.open_mode = 'ab'\n        94:             elif ctx.chunk_size > 0:\n        95:                 range_start = 0\n                        else:\n        97:                 range_start = None\n        98:             ctx.is_resume = False\n        99:             range_end = range_start + ctx.chunk_size - 1 if ctx.chunk_size else None\n       100:             if range_end and ctx.data_len is not None and range_end >= ctx.data_len:\n       101:                 range_end = ctx.data_len - 1\n       102:             has_range = range_start is not None\n       103:             ctx.has_range = has_range\n       104:             request = sanitized_Request(url, None, headers)\n       105:             if has_range:\n       106:                 set_range(request, range_start, range_end)\n                        # Establish connection\n       108:             try:\n       109:                 try:\n       110:                     ctx.data = self.ydl.urlopen(request)\n       111:                 except (compat_urllib_error.URLError, ) as err:\n                                # reason may not be available, e.g. for urllib2.HTTPError on python 2.6\n       113:                     reason = getattr(err, 'reason', None)\n       114:                     if isinstance(reason, socket.timeout):\n       115:                         raise RetryDownload(err)\n       116:                     raise err\n                            # When trying to resume, Content-Range HTTP header of response has to be checked\n                            # to match the value of requested Range HTTP header. This is due to a webservers\n                            # that don't support resuming and serve a whole file with no Content-Range\n                            # set in response despite of requested Range (see\n                            # https://github.com/ytdl-org/youtube-dl/issues/6057#issuecomment-126129799)\n       122:                 if has_range:\n       123:                     content_range = ctx.data.headers.get('Content-Range')\n       124:                     if content_range:\n       125:                         content_range_m = re.search(r'bytes (\\d+)-(\\d+)?(?:/(\\d+))?', content_range)\n                                    # Content-Range is present and matches requested Range, resume is possible\n       127:                         if content_range_m:\n       128:                             if range_start == int(content_range_m.group(1)):\n       129:                                 content_range_end = int_or_none(content_range_m.group(2))\n       130:                                 content_len = int_or_none(content_range_m.group(3))\n       131:                                 accept_content_len = (\n                                                # Non-chunked download\n       133:                                     not ctx.chunk_size\n                                                # Chunked download and requested piece or\n                                                # its part is promised to be served\n       136:                                     or content_range_end == range_end\n       137:                                     or content_len < range_end)\n       138:                                 if accept_content_len:\n       139:                                     ctx.data_len = content_len\n       140:                                     return\n                                # Content-Range is either not present or invalid. Assuming remote webserver is\n                                # trying to send the whole file, resume is not possible, so wiping the local file\n                                # and performing entire redownload\n       144:                     self.report_unable_to_resume()\n       145:                     ctx.resume_len = 0\n       146:                     ctx.open_mode = 'wb'\n       147:                 ctx.data_len = int_or_none(ctx.data.info().get('Content-length', None))\n       148:                 return\n       149:             except (compat_urllib_error.HTTPError, ) as err:\n       150:                 if err.code == 416:\n                                # Unable to resume (requested range not satisfiable)\n       152:                     try:\n                                    # Open the connection again without the range header\n       154:                         ctx.data = self.ydl.urlopen(\n       155:                             sanitized_Request(url, None, headers))\n       156:                         content_length = ctx.data.info()['Content-Length']\n       157:                     except (compat_urllib_error.HTTPError, ) as err:\n       158:                         if err.code < 500 or err.code >= 600:\n       159:                             raise\n                                else:\n                                    # Examine the reported length\n       162:                         if (content_length is not None\n       163:                                 and (ctx.resume_len - 100 < int(content_length) < ctx.resume_len + 100)):\n                                        # The file had already been fully downloaded.\n                                        # Explanation to the above condition: in issue #175 it was revealed that\n                                        # YouTube sometimes adds or removes a few bytes from the end of the file,\n                                        # changing the file size slightly and causing problems for some users. So\n                                        # I decided to implement a suggested change and consider the file\n                                        # completely downloaded if the file size differs less than 100 bytes from\n                                        # the one in the hard drive.\n       171:                             self.report_file_already_downloaded(ctx.filename)\n       172:                             self.try_rename(ctx.tmpfilename, ctx.filename)\n       173:                             self._hook_progress({\n       174:                                 'filename': ctx.filename,\n       175:                                 'status': 'finished',\n       176:                                 'downloaded_bytes': ctx.resume_len,\n       177:                                 'total_bytes': ctx.resume_len,\n                                        })\n       179:                             raise SucceedDownload()\n                                    else:\n                                        # The length does not match, we start the download over\n       182:                             self.report_unable_to_resume()\n       183:                             ctx.resume_len = 0\n       184:                             ctx.open_mode = 'wb'\n       185:                             return\n       186:                 elif err.code < 500 or err.code >= 600:\n                                # Unexpected HTTP error\n       188:                     raise\n       189:                 raise RetryDownload(err)\n       190:             except socket.error as err:\n       191:                 if err.errno != errno.ECONNRESET:\n                                # Connection reset is no problem, just retry\n       193:                     raise\n       194:                 raise RetryDownload(err)\n            \n       196:         def download():\n       197:             data_len = ctx.data.info().get('Content-length', None)\n            \n                        # Range HTTP header may be ignored/unsupported by a webserver\n                        # (e.g. extractor/scivee.py, extractor/bambuser.py).\n                        # However, for a test we still would like to download just a piece of a file.\n                        # To achieve this we limit data_len to _TEST_FILE_SIZE and manually control\n                        # block size when downloading a file.\n       204:             if is_test and (data_len is None or int(data_len) > self._TEST_FILE_SIZE):\n       205:                 data_len = self._TEST_FILE_SIZE\n            \n       207:             if data_len is not None:\n       208:                 data_len = int(data_len) + ctx.resume_len\n       209:                 min_data_len = self.params.get('min_filesize')\n       210:                 max_data_len = self.params.get('max_filesize')\n       211:                 if min_data_len is not None and data_len < min_data_len:\n       212:                     self.to_screen('\\r[download] File is smaller than min-filesize (%s bytes < %s bytes). Aborting.' % (data_len, min_data_len))\n       213:                     return False\n       214:                 if max_data_len is not None and data_len > max_data_len:\n       215:                     self.to_screen('\\r[download] File is larger than max-filesize (%s bytes > %s bytes). Aborting.' % (data_len, max_data_len))\n       216:                     return False\n            \n       218:             byte_counter = 0 + ctx.resume_len\n       219:             block_size = ctx.block_size\n       220:             start = time.time()\n            \n                        # measure time over whole while-loop, so slow_down() and best_block_size() work together properly\n       223:             now = None  # needed for slow_down() in the first loop run\n       224:             before = start  # start measuring\n            \n       226:             def retry(e):\n       227:                 to_stdout = ctx.tmpfilename == '-'\n       228:                 if ctx.stream is not None:\n       229:                     if not to_stdout:\n       230:                         ctx.stream.close()\n       231:                     ctx.stream = None\n       232:                 ctx.resume_len = byte_counter if to_stdout else os.path.getsize(encodeFilename(ctx.tmpfilename))\n       233:                 raise RetryDownload(e)\n            \n       235:             while True:\n       236:                 try:\n                                # Download and write\n       238:                     data_block = ctx.data.read(block_size if data_len is None else min(block_size, data_len - byte_counter))\n                            # socket.timeout is a subclass of socket.error but may not have\n                            # errno set\n       241:                 except socket.timeout as e:\n       242:                     retry(e)\n       243:                 except socket.error as e:\n                                # SSLError on python 2 (inherits socket.error) may have\n                                # no errno set but this error message\n       246:                     if e.errno in (errno.ECONNRESET, errno.ETIMEDOUT) or getattr(e, 'message', None) == 'The read operation timed out':\n       247:                         retry(e)\n       248:                     raise\n            \n       250:                 byte_counter += len(data_block)\n            \n                            # exit loop when download is finished\n       253:                 if len(data_block) == 0:\n       254:                     break\n            \n                            # Open destination file just in time\n       257:                 if ctx.stream is None:\n       258:                     try:\n       259:                         ctx.stream, ctx.tmpfilename = sanitize_open(\n       260:                             ctx.tmpfilename, ctx.open_mode)\n       261:                         assert ctx.stream is not None\n       262:                         ctx.filename = self.undo_temp_name(ctx.tmpfilename)\n       263:                         self.report_destination(ctx.filename)\n       264:                     except (OSError, IOError) as err:\n       265:                         self.report_error('unable to open for writing: %s' % str(err))\n       266:                         return False\n            \n       268:                     if self.params.get('xattr_set_filesize', False) and data_len is not None:\n       269:                         try:\n       270:                             write_xattr(ctx.tmpfilename, 'user.ytdl.filesize', str(data_len).encode('utf-8'))\n       271:                         except (XAttrUnavailableError, XAttrMetadataError) as err:\n       272:                             self.report_error('unable to set filesize xattr: %s' % str(err))\n            \n       274:                 try:\n       275:                     ctx.stream.write(data_block)\n       276:                 except (IOError, OSError) as err:\n       277:                     self.to_stderr('\\n')\n       278:                     self.report_error('unable to write data: %s' % str(err))\n       279:                     return False\n            \n                            # Apply rate limit\n       282:                 self.slow_down(start, now, byte_counter - ctx.resume_len)\n            \n                            # end measuring of one loop run\n       285:                 now = time.time()\n       286:                 after = now\n            \n                            # Adjust block size\n       289:                 if not self.params.get('noresizebuffer', False):\n       290:                     block_size = self.best_block_size(after - before, len(data_block))\n            \n       292:                 before = after\n            \n                            # Progress message\n       295:                 speed = self.calc_speed(start, now, byte_counter - ctx.resume_len)\n       296:                 if ctx.data_len is None:\n       297:                     eta = None\n                            else:\n       299:                     eta = self.calc_eta(start, time.time(), ctx.data_len - ctx.resume_len, byte_counter - ctx.resume_len)\n            \n       301:                 self._hook_progress({\n       302:                     'status': 'downloading',\n       303:                     'downloaded_bytes': byte_counter,\n       304:                     'total_bytes': ctx.data_len,\n       305:                     'tmpfilename': ctx.tmpfilename,\n       306:                     'filename': ctx.filename,\n       307:                     'eta': eta,\n       308:                     'speed': speed,\n       309:                     'elapsed': now - ctx.start_time,\n                            })\n            \n       312:                 if data_len is not None and byte_counter == data_len:\n       313:                     break\n            \n       315:             if not is_test and ctx.chunk_size and ctx.data_len is not None and byte_counter < ctx.data_len:\n       316:                 ctx.resume_len = byte_counter\n                            # ctx.block_size = block_size\n       318:                 raise NextFragment()\n            \n       320:             if ctx.stream is None:\n       321:                 self.to_stderr('\\n')\n       322:                 self.report_error('Did not get any data blocks')\n       323:                 return False\n       324:             if ctx.tmpfilename != '-':\n       325:                 ctx.stream.close()\n            \n       327:             if data_len is not None and byte_counter != data_len:\n       328:                 err = ContentTooShortError(byte_counter, int(data_len))\n       329:                 if count <= retries:\n       330:                     retry(err)\n       331:                 raise err\n            \n       333:             self.try_rename(ctx.tmpfilename, ctx.filename)\n            \n                        # Update file modification time\n       336:             if self.params.get('updatetime', True):\n       337:                 info_dict['filetime'] = self.try_utime(ctx.filename, ctx.data.info().get('last-modified', None))\n            \n       339:             self._hook_progress({\n       340:                 'downloaded_bytes': byte_counter,\n       341:                 'total_bytes': byte_counter,\n       342:                 'filename': ctx.filename,\n       343:                 'status': 'finished',\n       344:                 'elapsed': time.time() - ctx.start_time,\n                        })\n            \n       347:             return True\n            \n       349:         while count <= retries:\n       350:             try:\n       351:                 establish_connection()\n       352:                 return download()\n       353:             except RetryDownload as e:\n       354:                 count += 1\n       355:                 if count <= retries:\n       356:                     self.report_retry(e.source_error, count, retries)\n       357:                 continue\n       358:             except NextFragment:\n       359:                 continue\n       360:             except SucceedDownload:\n       361:                 return True\n            \n       363:         self.report_error('giving up after %s retries' % retries)\n       364:         return False\n\n```\n"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T23:30:02 youtube_dl/extractor/archiveorg.py:49-95 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from youtube_dl/extractor/archiveorg.py, does not achieve full coverage:\nwhen tested, lines 49-95 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n            from youtube_dl.utils import clean_html, extract_attributes, unified_strdate, unified_timestamp\n            class ArchiveOrgIE(InfoExtractor):\n        49:     def _real_extract(self, url):\n        50:         video_id = self._match_id(url)\n        51:         webpage = self._download_webpage(\n        52:             'http://archive.org/embed/' + video_id, video_id)\n            \n        54:         playlist = None\n        55:         play8 = self._search_regex(\n        56:             r'(<[^>]+\\bclass=[\"\\']js-play8-playlist[^>]+>)', webpage,\n        57:             'playlist', default=None)\n        58:         if play8:\n        59:             attrs = extract_attributes(play8)\n        60:             playlist = attrs.get('value')\n        61:         if not playlist:\n                        # Old jwplayer fallback\n        63:             playlist = self._search_regex(\n        64:                 r\"(?s)Play\\('[^']+'\\s*,\\s*(\\[.+\\])\\s*,\\s*{.*?}\\)\",\n        65:                 webpage, 'jwplayer playlist', default='[]')\n        66:         jwplayer_playlist = self._parse_json(playlist, video_id, fatal=False)\n        67:         if jwplayer_playlist:\n        68:             info = self._parse_jwplayer_data(\n        69:                 {'playlist': jwplayer_playlist}, video_id, base_url=url)\n                    else:\n                        # HTML5 media fallback\n        72:             info = self._parse_html5_media_entries(url, webpage, video_id)[0]\n        73:             info['id'] = video_id\n            \n        75:         def get_optional(metadata, field):\n        76:             return metadata.get(field, [None])[0]\n            \n        78:         metadata = self._download_json(\n        79:             'http://archive.org/details/' + video_id, video_id, query={\n        80:                 'output': 'json',\n        81:             })['metadata']\n        82:         info.update({\n        83:             'title': get_optional(metadata, 'title') or info.get('title'),\n        84:             'description': clean_html(get_optional(metadata, 'description')),\n                    })\n        86:         if info.get('_type') != 'playlist':\n        87:             creator = get_optional(metadata, 'creator')\n        88:             info.update({\n        89:                 'creator': creator,\n        90:                 'release_date': unified_strdate(get_optional(metadata, 'date')),\n        91:                 'uploader': get_optional(metadata, 'publisher') or creator,\n        92:                 'timestamp': unified_timestamp(get_optional(metadata, 'publicdate')),\n        93:                 'language': get_optional(metadata, 'language'),\n                        })\n        95:         return info\n\n```\n"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T23:30:02 youtube_dl/postprocessor/common.py:58-62 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from youtube_dl/postprocessor/common.py, does not achieve full coverage:\nwhen tested, lines 58-62 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n            import os\n            from youtube_dl.utils import encodeFilename\n            class PostProcessor(object):\n        58:     def try_utime(self, path, atime, mtime, errnote='Cannot update utime of file'):\n        59:         try:\n        60:             os.utime(encodeFilename(path), (atime, mtime))\n        61:         except Exception:\n        62:             self._downloader.report_warning(errnote)\n\n```\n"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T23:30:02 youtube_dl/postprocessor/common.py:34-35 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from youtube_dl/postprocessor/common.py, does not achieve full coverage:\nwhen tested, lines 34-35 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n            class PostProcessor(object):\n        34:     def __init__(self, downloader=None):\n        35:         self._downloader = downloader\n\n```\n"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T23:30:03 youtube_dl/postprocessor/common.py:37-39 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from youtube_dl/postprocessor/common.py, does not achieve full coverage:\nwhen tested, lines 37-39 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n            class PostProcessor(object):\n        37:     def set_downloader(self, downloader):\n                    \"\"\"Sets the downloader for this PP.\"\"\"\n        39:         self._downloader = downloader\n\n```\n"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T23:30:03 youtube_dl/postprocessor/common.py:41-56 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from youtube_dl/postprocessor/common.py, does not achieve full coverage:\nwhen tested, lines 41-56 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n            class PostProcessor(object):\n        41:     def run(self, information):\n                    \"\"\"Run the PostProcessor.\n            \n                    The \"information\" argument is a dictionary like the ones\n                    composed by InfoExtractors. The only difference is that this\n                    one has an extra field called \"filepath\" that points to the\n                    downloaded file.\n            \n                    This method returns a tuple, the first element is a list of the files\n                    that can be deleted, and the second of which is the updated\n                    information.\n            \n                    In addition, this method may raise a PostProcessingError\n                    exception if post processing fails.\n                    \"\"\"\n        56:         return [], information  # by default, keep file and do nothing\n\n```\n"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T23:30:04 youtube_dl/postprocessor/common.py:64-65 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from youtube_dl/postprocessor/common.py, does not achieve full coverage:\nwhen tested, lines 64-65 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n            from youtube_dl.utils import cli_configuration_args\n            class PostProcessor(object):\n        64:     def _configuration_args(self, default=[]):\n        65:         return cli_configuration_args(self._downloader.params, 'postprocessor_args', default)\n\n```\n"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T23:30:04 youtube_dl/postprocessor/common.py:68-69 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from youtube_dl/postprocessor/common.py, does not achieve full coverage:\nwhen tested, lines 68-69 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n            from youtube_dl.utils import PostProcessingError\n        68: class AudioConversionError(PostProcessingError):\n        69:     pass\n\n```\n"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}

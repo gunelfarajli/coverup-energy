@@ -1,40 +1,45 @@
-# file: pysnooper/utils.py:23-32
-# asked: {"lines": [23, 24, 25, 26, 28, 29, 30, 31, 32], "branches": [[30, 31], [30, 32]]}
-# gained: {"lines": [23, 24, 25, 28, 29, 30, 31], "branches": [[30, 31]]}
+# file: pysnooper/tracer.py:257-287
+# asked: {"lines": [257, 258, 260, 261, 262, 263, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 280, 281, 282, 283, 284, 285, 287], "branches": [[269, 270], [280, 281], [280, 282], [282, 283], [282, 284], [284, 285], [284, 287]]}
+# gained: {"lines": [257, 258, 260, 261, 262, 263, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 280, 281, 282, 283, 284, 285, 287], "branches": [[269, 270], [280, 281], [280, 282], [282, 283], [282, 284], [284, 285], [284, 287]]}
 
 import pytest
-from pysnooper.utils import WritableStream
-import abc
+from unittest.mock import MagicMock, patch
+from pysnooper.tracer import Tracer
+import inspect
 
-class TestWritableStream:
+@pytest.fixture
+def tracer():
+    return Tracer()
+
+def test_wrap_function_simple(tracer):
+    def simple_function():
+        return "simple"
+
+    wrapped_function = tracer._wrap_function(simple_function)
+    assert wrapped_function() == "simple"
+
+def test_wrap_function_generator(tracer):
+    def generator_function():
+        yield "gen"
     
-    def test_writable_stream_subclasshook_with_write_method(self):
-        class TestStream:
-            def write(self, s):
-                pass
-        
-        assert WritableStream.__subclasshook__(TestStream) is True
+    wrapped_function = tracer._wrap_function(generator_function)
+    gen = wrapped_function()
+    assert next(gen) == "gen"
+    with pytest.raises(StopIteration):
+        next(gen)
 
-    def test_writable_stream_subclasshook_without_write_method(self):
-        class TestStream:
+def test_wrap_function_coroutine(tracer):
+    with patch('pysnooper.pycompat.iscoroutinefunction', return_value=True):
+        def coroutine_function():
             pass
-        
-        assert WritableStream.__subclasshook__(TestStream) is NotImplemented
 
-    def test_writable_stream_subclasshook_with_none_write_method(self):
-        class TestStream:
-            write = None
-        
-        assert WritableStream.__subclasshook__(TestStream) is NotImplemented
+        with pytest.raises(NotImplementedError):
+            tracer._wrap_function(coroutine_function)
 
-    def test_writable_stream_cannot_instantiate(self):
-        with pytest.raises(TypeError):
-            WritableStream()
+def test_wrap_function_asyncgen(tracer):
+    with patch('pysnooper.pycompat.isasyncgenfunction', return_value=True):
+        def asyncgen_function():
+            yield
 
-    def test_writable_stream_subclass_can_instantiate(self):
-        class TestStream(WritableStream):
-            def write(self, s):
-                pass
-        
-        instance = TestStream()
-        assert isinstance(instance, WritableStream)
+        with pytest.raises(NotImplementedError):
+            tracer._wrap_function(asyncgen_function)

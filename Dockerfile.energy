@@ -1,0 +1,4 @@
+FROM coverup-runner:latest
+RUN pip install codecarbon>=3.2.6 ecologits>=0.10.1
+COPY coverup /tmp/coverup
+RUN pip install /tmp/coverup

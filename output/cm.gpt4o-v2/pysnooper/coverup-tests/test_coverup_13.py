@@ -1,21 +1,32 @@
-# file: pysnooper/utils.py:81-87
-# asked: {"lines": [81, 82, 83, 85, 86, 87], "branches": [[82, 83], [82, 85]]}
-# gained: {"lines": [81, 82, 83, 85, 86, 87], "branches": [[82, 83], [82, 85]]}
+# file: pysnooper/utils.py:50-56
+# asked: {"lines": [50, 51, 52, 53, 54, 55, 56], "branches": [[51, 52], [51, 56], [52, 53], [52, 54], [54, 51], [54, 55]]}
+# gained: {"lines": [50, 51, 52, 53, 54, 55, 56], "branches": [[51, 52], [51, 56], [52, 53], [52, 54], [54, 51], [54, 55]]}
 
 import pytest
-from pysnooper.utils import truncate
+from pysnooper.utils import get_repr_function
 
-def test_truncate_no_max_length():
-    assert truncate("hello world", None) == "hello world"
+def test_get_repr_function_with_type_condition():
+    custom_repr = [
+        (int, lambda x: f"Integer: {x}"),
+        (str, lambda x: f"String: {x}")
+    ]
+    item = 42
+    repr_func = get_repr_function(item, custom_repr)
+    assert repr_func(item) == "Integer: 42"
 
-def test_truncate_short_string():
-    assert truncate("short", 10) == "short"
+def test_get_repr_function_with_lambda_condition():
+    custom_repr = [
+        (lambda x: x == 42, lambda x: "The answer to life, the universe, and everything"),
+        (str, lambda x: f"String: {x}")
+    ]
+    item = 42
+    repr_func = get_repr_function(item, custom_repr)
+    assert repr_func(item) == "The answer to life, the universe, and everything"
 
-def test_truncate_exact_length():
-    assert truncate("exactly ten", 12) == "exactly ten"
-
-def test_truncate_long_string():
-    assert truncate("this is a very long string", 10) == "thi...ring"
-
-def test_truncate_edge_case():
-    assert truncate("edgecase", 5) == "e...e"
+def test_get_repr_function_default_repr():
+    custom_repr = [
+        (str, lambda x: f"String: {x}")
+    ]
+    item = 42
+    repr_func = get_repr_function(item, custom_repr)
+    assert repr_func(item) == repr(42)

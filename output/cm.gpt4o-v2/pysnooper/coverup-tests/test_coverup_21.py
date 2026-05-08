@@ -1,28 +1,30 @@
-# file: pysnooper/utils.py:62-64
-# asked: {"lines": [64], "branches": []}
-# gained: {"lines": [64], "branches": []}
+# file: pysnooper/tracer.py:136-145
+# asked: {"lines": [142, 143, 144, 145], "branches": []}
+# gained: {"lines": [142, 143, 144, 145], "branches": []}
 
-import re
 import pytest
-from pysnooper.utils import normalize_repr
+from pysnooper.tracer import FileWriter
+import os
 
-DEFAULT_REPR_RE = re.compile(' at 0x[a-f0-9A-F]{4,}')
+@pytest.fixture
+def temp_file(tmp_path):
+    return tmp_path / "test_file.txt"
 
-def test_normalize_repr():
-    # Test case where the memory address is present
-    item_repr_with_address = "<object at 0x1234abcd>"
-    expected_result = "<object>"
-    assert normalize_repr(item_repr_with_address) == expected_result
+def test_file_writer_overwrite(temp_file):
+    writer = FileWriter(temp_file, overwrite=True)
+    writer.write("First write")
+    with open(temp_file, 'r', encoding='utf-8') as f:
+        assert f.read() == "First write"
+    writer.overwrite = True  # Ensure overwrite is set to True again
+    writer.write("Second write")
+    with open(temp_file, 'r', encoding='utf-8') as f:
+        assert f.read() == "Second write"
 
-    # Test case where the memory address is not present
-    item_repr_without_address = "<object>"
-    assert normalize_repr(item_repr_without_address) == item_repr_without_address
-
-    # Test case with different format
-    item_repr_with_different_format = "<object at 0xDEADBEEF>"
-    expected_result_different_format = "<object>"
-    assert normalize_repr(item_repr_with_different_format) == expected_result_different_format
-
-    # Test case with no 'at' keyword
-    item_repr_no_at = "<object 0x1234abcd>"
-    assert normalize_repr(item_repr_no_at) == item_repr_no_at
+def test_file_writer_append(temp_file):
+    writer = FileWriter(temp_file, overwrite=False)
+    writer.write("First write")
+    with open(temp_file, 'r', encoding='utf-8') as f:
+        assert f.read() == "First write"
+    writer.write("Second write")
+    with open(temp_file, 'r', encoding='utf-8') as f:
+        assert f.read() == "First writeSecond write"

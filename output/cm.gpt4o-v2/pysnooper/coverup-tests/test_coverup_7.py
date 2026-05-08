@@ -1,18 +1,32 @@
-# file: pysnooper/pycompat.py:86-88
-# asked: {"lines": [86, 87, 88], "branches": []}
-# gained: {"lines": [86, 87, 88], "branches": []}
+# file: pysnooper/utils.py:10-20
+# asked: {"lines": [10, 11, 12, 13, 14, 15, 16, 17, 19, 20], "branches": [[12, 13], [12, 20], [13, 14], [13, 19], [14, 13], [14, 15], [15, 16], [15, 17]]}
+# gained: {"lines": [10, 11, 12, 13, 14, 15, 16, 17, 19, 20], "branches": [[12, 13], [12, 20], [13, 14], [13, 19], [14, 13], [14, 15], [15, 16], [15, 17]]}
 
 import pytest
-import datetime
-from pysnooper.pycompat import timedelta_format
 
-def test_timedelta_format():
-    # Create a timedelta object
-    delta = datetime.timedelta(seconds=1, microseconds=123456)
-    
-    # Call the function
-    result = timedelta_format(delta)
-    
-    # Assert the result is as expected
-    assert result == "00:00:01.123456"
+from pysnooper.utils import _check_methods
 
+class TestClass:
+    def method1(self):
+        pass
+
+    def method2(self):
+        pass
+
+class TestClassWithNoneMethod:
+    def method1(self):
+        pass
+
+    method2 = None
+
+class TestClassWithoutMethods:
+    pass
+
+def test_check_methods_all_methods_present():
+    assert _check_methods(TestClass, 'method1', 'method2') is True
+
+def test_check_methods_method_is_none():
+    assert _check_methods(TestClassWithNoneMethod, 'method1', 'method2') is NotImplemented
+
+def test_check_methods_method_not_present():
+    assert _check_methods(TestClassWithoutMethods, 'method1') is NotImplemented

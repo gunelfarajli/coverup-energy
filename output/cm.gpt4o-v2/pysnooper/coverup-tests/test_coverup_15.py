@@ -1,92 +1,63 @@
-# file: pysnooper/variables.py:20-50
-# asked: {"lines": [20, 21, 22, 23, 24, 25, 26, 28, 30, 31, 32, 33, 34, 35, 37, 38, 39, 41, 42, 43, 45, 46, 48, 49, 50], "branches": [[25, 26], [25, 28]]}
-# gained: {"lines": [20, 21, 22, 23, 24, 25, 26, 28, 30, 31, 32, 33, 34, 35, 37, 38, 41, 42, 43, 45, 46, 48, 49, 50], "branches": [[25, 26], [25, 28]]}
+# file: pysnooper/tracer.py:206-235
+# asked: {"lines": [206, 207, 208, 209, 211, 212, 213, 214, 215, 216, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235], "branches": [[228, 230], [228, 231]]}
+# gained: {"lines": [206, 207, 208, 209, 211, 212, 213, 214, 215, 216, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235], "branches": [[228, 230], [228, 231]]}
 
 import pytest
-from pysnooper.variables import BaseVariable, needs_parentheses
-from unittest.mock import Mock
+from pysnooper.tracer import Tracer
+from pysnooper.variables import CommonVariable, Exploding
+from pysnooper import pycompat
 
-class ConcreteVariable(BaseVariable):
-    def _items(self, key, normalize=False):
-        return [(key, key)]
+def test_tracer_init_with_defaults():
+    tracer = Tracer()
+    assert tracer._write is not None
+    assert tracer.watch == []
+    assert tracer.frame_to_local_reprs == {}
+    assert tracer.start_times == {}
+    assert tracer.depth == 1
+    assert tracer.prefix == ''
+    assert tracer.thread_info is False
+    assert tracer.thread_info_padding == 0
+    assert tracer.target_codes == set()
+    assert tracer.target_frames == set()
+    assert hasattr(tracer, 'thread_local')
+    assert tracer.custom_repr == ()
+    assert tracer.last_source_path is None
+    assert tracer.max_variable_length == 100
+    assert tracer.normalize is False
+    assert tracer.relative_time is False
 
-def test_base_variable_init_with_parentheses(monkeypatch):
-    source = "a + b"
-    exclude = ("c",)
-    mock_utils = Mock()
-    mock_utils.ensure_tuple.return_value = exclude
-    monkeypatch.setattr("pysnooper.variables.utils", mock_utils)
-    monkeypatch.setattr("pysnooper.variables.needs_parentheses", lambda x: True)
-    
-    var = ConcreteVariable(source, exclude)
-    
-    assert var.source == source
-    assert var.exclude == exclude
-    assert var.unambiguous_source == f"({source})"
+def test_tracer_init_with_custom_values():
+    custom_watch = ('var1', 'var2')
+    custom_watch_explode = ('var3',)
+    custom_repr = ('repr1', 'repr2')
+    tracer = Tracer(output='log.txt', watch=custom_watch, watch_explode=custom_watch_explode, depth=2,
+                    prefix='DEBUG: ', overwrite=True, thread_info=True, custom_repr=custom_repr,
+                    max_variable_length=200, normalize=True, relative_time=True)
+    assert tracer._write is not None
+    assert len(tracer.watch) == 3
+    assert isinstance(tracer.watch[0], CommonVariable)
+    assert isinstance(tracer.watch[1], CommonVariable)
+    assert isinstance(tracer.watch[2], Exploding)
+    assert tracer.depth == 2
+    assert tracer.prefix == 'DEBUG: '
+    assert tracer.thread_info is True
+    assert tracer.thread_info_padding == 0
+    assert tracer.custom_repr == custom_repr
+    assert tracer.max_variable_length == 200
+    assert tracer.normalize is True
+    assert tracer.relative_time is True
 
-def test_base_variable_init_without_parentheses(monkeypatch):
-    source = "a + b"
-    exclude = ("c",)
-    mock_utils = Mock()
-    mock_utils.ensure_tuple.return_value = exclude
-    monkeypatch.setattr("pysnooper.variables.utils", mock_utils)
-    monkeypatch.setattr("pysnooper.variables.needs_parentheses", lambda x: False)
-    
-    var = ConcreteVariable(source, exclude)
-    
-    assert var.source == source
-    assert var.exclude == exclude
-    assert var.unambiguous_source == source
+def test_tracer_init_with_invalid_custom_repr():
+    custom_repr = ('repr1', 123)
+    tracer = Tracer(custom_repr=custom_repr)
+    assert tracer.custom_repr == (custom_repr,)
 
-def test_base_variable_items(monkeypatch):
-    source = "a + b"
-    frame = Mock()
-    frame.f_globals = {}
-    frame.f_locals = {'a': 1, 'b': 2}
-    var = ConcreteVariable(source)
-    
-    items = var.items(frame)
-    
-    assert items == [(3, 3)]
+def test_tracer_init_with_callable_output():
+    def custom_write(s):
+        pass
+    tracer = Tracer(output=custom_write)
+    assert tracer._write == custom_write
 
-def test_base_variable_items_exception(monkeypatch):
-    source = "a + b"
-    frame = Mock()
-    frame.f_globals = {}
-    frame.f_locals = {}
-    var = ConcreteVariable(source)
-    
-    items = var.items(frame)
-    
-    assert items == ()
-
-def test_base_variable_fingerprint():
-    source = "a + b"
-    exclude = ("c",)
-    var = ConcreteVariable(source, exclude)
-    
-    assert var._fingerprint == (ConcreteVariable, source, exclude)
-
-def test_base_variable_hash():
-    source = "a + b"
-    exclude = ("c",)
-    var = ConcreteVariable(source, exclude)
-    
-    assert hash(var) == hash((ConcreteVariable, source, exclude))
-
-def test_base_variable_eq():
-    source = "a + b"
-    exclude = ("c",)
-    var1 = ConcreteVariable(source, exclude)
-    var2 = ConcreteVariable(source, exclude)
-    
-    assert var1 == var2
-
-def test_base_variable_not_eq():
-    source1 = "a + b"
-    source2 = "a - b"
-    exclude = ("c",)
-    var1 = ConcreteVariable(source1, exclude)
-    var2 = ConcreteVariable(source2, exclude)
-    
-    assert var1 != var2
+def test_tracer_init_with_invalid_overwrite():
+    with pytest.raises(Exception, match='`overwrite=True` can only be used when writing content to file.'):
+        Tracer(output=lambda x: x, overwrite=True)

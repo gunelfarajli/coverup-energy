@@ -1,31 +1,38 @@
-# file: pysnooper/variables.py:100-108
-# asked: {"lines": [100, 101, 102, 104, 105, 107, 108], "branches": []}
-# gained: {"lines": [100, 101, 102, 104, 105, 107, 108], "branches": []}
+# file: pysnooper/tracer.py:246-255
+# asked: {"lines": [246, 247, 250, 251, 253, 254, 255], "branches": [[247, 250], [247, 255], [250, 251], [250, 253], [253, 247], [253, 254]]}
+# gained: {"lines": [246, 247, 250, 251, 253, 254, 255], "branches": [[247, 250], [247, 255], [250, 251], [250, 253], [253, 247], [253, 254]]}
 
 import pytest
-from pysnooper.variables import Keys
-from pysnooper import utils
+import inspect
+from pysnooper import pycompat
+from pysnooper.tracer import Tracer
 
-class TestKeys:
-    
-    @pytest.fixture
-    def keys_instance(self):
-        source = 'dummy_source'
-        return Keys(source)
-    
-    def test_keys_method(self, keys_instance):
-        main_value = {'a': 1, 'b': 2}
-        result = keys_instance._keys(main_value)
-        assert result == main_value.keys()
-    
-    def test_format_key_method(self, keys_instance, mocker):
-        key = 'test_key'
-        mocker.patch('pysnooper.utils.get_shortish_repr', return_value='short_repr')
-        result = keys_instance._format_key(key)
-        assert result == '[short_repr]'
-    
-    def test_get_value_method(self, keys_instance):
-        main_value = {'a': 1, 'b': 2}
-        key = 'a'
-        result = keys_instance._get_value(main_value, key)
-        assert result == 1
+class DummyClass:
+    def regular_method(self):
+        return "regular"
+
+    async def coroutine_method(self):
+        return "coroutine"
+
+    def generator_method(self):
+        yield "generator"
+
+@pytest.fixture
+def tracer():
+    return Tracer()
+
+def test_wrap_class_regular_method(tracer, mocker):
+    mocker.patch.object(tracer, '_wrap_function', side_effect=lambda x: x)
+    wrapped_class = tracer._wrap_class(DummyClass)
+    instance = wrapped_class()
+    assert instance.regular_method() == "regular"
+
+def test_wrap_class_coroutine_method(tracer, mocker):
+    mocker.patch.object(tracer, '_wrap_function', side_effect=lambda x: x)
+    wrapped_class = tracer._wrap_class(DummyClass)
+    assert inspect.iscoroutinefunction(wrapped_class.coroutine_method)
+
+def test_wrap_class_generator_method(tracer, mocker):
+    mocker.patch.object(tracer, '_wrap_function', side_effect=lambda x: x)
+    wrapped_class = tracer._wrap_class(DummyClass)
+    assert inspect.isgeneratorfunction(wrapped_class.generator_method)

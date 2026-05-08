@@ -1,48 +1,80 @@
-# file: pysnooper/tracer.py:309-326
-# asked: {"lines": [311], "branches": [[310, 311]]}
-# gained: {"lines": [311], "branches": [[310, 311]]}
+# file: pysnooper/variables.py:124-133
+# asked: {"lines": [126, 127, 128, 129, 131, 133], "branches": [[126, 127], [126, 128], [128, 129], [128, 131]]}
+# gained: {"lines": [126, 127, 128, 129, 131, 133], "branches": [[126, 127], [126, 128], [128, 129], [128, 131]]}
 
 import pytest
-import sys
-import datetime as datetime_module
-from unittest.mock import MagicMock, patch
-from pysnooper.tracer import Tracer, DISABLED
+from collections.abc import Mapping, Sequence
+from unittest.mock import MagicMock
+
+# Assuming the classes Keys, Indices, Attrs, and BaseVariable are defined elsewhere and imported correctly
+from pysnooper.variables import Exploding, Keys, Indices, Attrs
+
+class DummyMapping(Mapping):
+    def __getitem__(self, key):
+        return 42
+
+    def __iter__(self):
+        return iter([])
+
+    def __len__(self):
+        return 0
+
+class DummySequence(Sequence):
+    def __getitem__(self, index):
+        return 42
+
+    def __len__(self):
+        return 0
+
+class DummyObject:
+    pass
 
 @pytest.fixture
-def tracer():
-    return Tracer()
+def mock_keys(mocker):
+    return mocker.patch('pysnooper.variables.Keys', autospec=True)
 
-def test_tracer_exit_when_disabled(tracer):
-    with patch('pysnooper.tracer.DISABLED', True):
-        with patch.object(tracer, 'write') as mock_write:
-            tracer.__exit__(None, None, None)
-            mock_write.assert_not_called()
+@pytest.fixture
+def mock_indices(mocker):
+    return mocker.patch('pysnooper.variables.Indices', autospec=True)
 
-def test_tracer_exit(tracer, monkeypatch):
-    # Mocking necessary attributes and methods
-    mock_stack = MagicMock()
-    mock_stack.pop.return_value = None
-    mock_thread_local = MagicMock()
-    mock_thread_local.original_trace_functions = mock_stack
-    mock_currentframe = MagicMock()
-    mock_f_back = MagicMock()
-    mock_currentframe.return_value.f_back = mock_f_back
-    mock_start_time = datetime_module.datetime.now()
-    
-    monkeypatch.setattr(tracer, 'thread_local', mock_thread_local)
-    monkeypatch.setattr(tracer, 'start_times', {mock_f_back: mock_start_time})
-    monkeypatch.setattr(tracer, 'write', MagicMock())
-    monkeypatch.setattr('inspect.currentframe', mock_currentframe)
-    monkeypatch.setattr('sys.settrace', MagicMock())
-    monkeypatch.setattr('pysnooper.tracer.thread_global', MagicMock(depth=0))
-    monkeypatch.setattr('pysnooper.tracer.pycompat.timedelta_format', lambda x: str(x))
+@pytest.fixture
+def mock_attrs(mocker):
+    return mocker.patch('pysnooper.variables.Attrs', autospec=True)
 
-    tracer.target_frames.add(mock_f_back)
-    tracer.frame_to_local_reprs[mock_f_back] = None
+@pytest.fixture
+def mock_utils(mocker):
+    mocker.patch('pysnooper.variables.utils.ensure_tuple', side_effect=lambda x: x)
+    mocker.patch('pysnooper.variables.needs_parentheses', return_value=False)
 
-    tracer.__exit__(None, None, None)
+def test_items_mapping(mock_keys, mock_utils):
+    source = "dummy_source"
+    exclude = MagicMock()
+    expl = Exploding(source, exclude)
+    main_value = DummyMapping()
 
-    sys.settrace.assert_called_once_with(None)
-    assert mock_f_back not in tracer.target_frames
-    assert mock_f_back not in tracer.frame_to_local_reprs
-    tracer.write.assert_called_once()
+    expl._items(main_value)
+
+    mock_keys.assert_called_once_with(source, exclude)
+    mock_keys.return_value._items.assert_called_once_with(main_value, False)
+
+def test_items_sequence(mock_indices, mock_utils):
+    source = "dummy_source"
+    exclude = MagicMock()
+    expl = Exploding(source, exclude)
+    main_value = DummySequence()
+
+    expl._items(main_value)
+
+    mock_indices.assert_called_once_with(source, exclude)
+    mock_indices.return_value._items.assert_called_once_with(main_value, False)
+
+def test_items_other(mock_attrs, mock_utils):
+    source = "dummy_source"
+    exclude = MagicMock()
+    expl = Exploding(source, exclude)
+    main_value = DummyObject()
+
+    expl._items(main_value)
+
+    mock_attrs.assert_called_once_with(source, exclude)
+    mock_attrs.return_value._items.assert_called_once_with(main_value, False)

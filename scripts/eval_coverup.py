@@ -126,8 +126,9 @@ if __name__ == "__main__":
               f"-v {str(pkg_top.absolute())}:/package:ro " +\
               f"-v {str((pkg_top / src_topdir).resolve())}:/output/{src_topdir}:ro " +\
               (f"-v {str((eval_path / 'pip-cache').absolute())}:/root/.cache/pip " if args.pip_cache else "") +\
+              f"-v {str((eval_path / 'emissions').absolute())}:/emissions " +\
               ("-ti " if args.interactive else "-t ") +\
-               "coverup-runner bash " +\
+               "coverup-runner-energy bash " +\
               (f"/eval/scripts/{script} {config} {src} {package} {' '.join(files)}" if not args.interactive else "")
 
         print(cmd, flush=True)

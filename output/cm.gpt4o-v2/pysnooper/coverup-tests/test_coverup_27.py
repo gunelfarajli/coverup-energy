@@ -1,24 +1,43 @@
-# file: pysnooper/variables.py:20-50
-# asked: {"lines": [39], "branches": []}
-# gained: {"lines": [39], "branches": []}
+# file: pysnooper/utils.py:23-32
+# asked: {"lines": [26, 32], "branches": [[30, 32]]}
+# gained: {"lines": [32], "branches": [[30, 32]]}
 
 import pytest
+from pysnooper.utils import WritableStream
 from unittest.mock import MagicMock
-from pysnooper.variables import BaseVariable
-import abc
 
-class ConcreteVariable(BaseVariable):
-    def _items(self, key, normalize=False):
-        return super()._items(key, normalize)
+def test_writable_stream_subclasshook():
+    class TestStream:
+        def write(self, s):
+            pass
 
-def test_not_implemented_error():
-    source = "x"
-    frame = MagicMock()
-    frame.f_globals = {}
-    frame.f_locals = {'x': 1}
-    
-    var = ConcreteVariable(source)
-    
-    with pytest.raises(NotImplementedError):
-        var._items('key')
+    class TestStreamInvalid:
+        pass
 
+    assert WritableStream.__subclasshook__(TestStream) is True
+    assert WritableStream.__subclasshook__(TestStreamInvalid) is NotImplemented
+
+def test_writable_stream_write():
+    with pytest.raises(TypeError):
+        instance = WritableStream()
+        instance.write("test")
+
+def test_writable_stream_abstract_method():
+    class TestStream(WritableStream):
+        def write(self, s):
+            pass
+
+    instance = TestStream()
+    instance.write("test")
+
+def test_writable_stream_subclasshook_not_writablestream():
+    class TestStream:
+        def write(self, s):
+            pass
+
+    class NotWritableStream(WritableStream):
+        @classmethod
+        def __subclasshook__(cls, C):
+            return super().__subclasshook__(C)
+
+    assert NotWritableStream.__subclasshook__(TestStream) is NotImplemented

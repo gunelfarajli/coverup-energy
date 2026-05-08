@@ -1,0 +1,2080 @@
+---- 2026-05-06T22:29:33 startup ----
+Command: /usr/local/bin/coverup --model gpt-4o-mini --max-time 60 --disable-polluting --source-dir ./docstring_parser --tests-dir coverup-tests --save-coverage-to coverage --pytest-args  --rootdir . -c /dev/null --log-file coverup-log-1 --checkpoint coverup-ckpt.json docstring_parser/common.py docstring_parser/parser.py
+---- 2026-05-06T22:29:36 docstring_parser/common.py:113-146 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from docstring_parser/common.py, does not achieve full coverage:\nwhen tested, lines 113-146 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n            import typing as T\n       113: class Docstring:\n       114:     \"\"\"Docstring object representation.\"\"\"\n            \n       116:     def __init__(self) -> None:\n                    \"\"\"Initialize self.\"\"\"\n       118:         self.short_description = None  # type: T.Optional[str]\n       119:         self.long_description = None  # type: T.Optional[str]\n       120:         self.blank_after_short_description = False\n       121:         self.blank_after_long_description = False\n       122:         self.meta = []  # type: T.List[DocstringMeta]\n            \n       124:     @property\n       125:     def params(self) -> T.List[DocstringParam]:\n       126:         return [item for item in self.meta if isinstance(item, DocstringParam)]\n            \n       128:     @property\n       129:     def raises(self) -> T.List[DocstringRaises]:\n       130:         return [\n       131:             item for item in self.meta if isinstance(item, DocstringRaises)\n                    ]\n            \n       134:     @property\n       135:     def returns(self) -> T.Optional[DocstringReturns]:\n       136:         for item in self.meta:\n       137:             if isinstance(item, DocstringReturns):\n       138:                 return item\n       139:         return None\n            \n       141:     @property\n       142:     def deprecation(self) -> T.Optional[DocstringDeprecated]:\n       143:         for item in self.meta:\n       144:             if isinstance(item, DocstringDeprecated):\n       145:                 return item\n       146:         return None\n\n```\n"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T22:29:37 docstring_parser/parser.py:7-25 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from docstring_parser/parser.py, does not achieve full coverage:\nwhen tested, lines 7-25 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n            from docstring_parser.common import Docstring, ParseError\n            from docstring_parser.styles import STYLES, Style\n         7: def parse(text: str, style: Style = Style.auto) -> Docstring:\n                \"\"\"Parse the docstring into its components.\n            \n                :param text: docstring text to parse\n                :param style: docstring style\n                :returns: parsed docstring representation\n                \"\"\"\n            \n        15:     if style != Style.auto:\n        16:         return STYLES[style](text)\n        17:     rets = []\n        18:     for parse_ in STYLES.values():\n        19:         try:\n        20:             rets.append(parse_(text))\n        21:         except ParseError as e:\n        22:             exc = e\n        23:     if not rets:\n        24:         raise exc\n        25:     return sorted(rets, key=lambda d: len(d.meta), reverse=True)[0]\n\n```\n"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T22:29:37 docstring_parser/common.py:45-62 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from docstring_parser/common.py, does not achieve full coverage:\nwhen tested, lines 45-62 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n            import typing as T\n        45: class DocstringParam(DocstringMeta):\n        46:     \"\"\"DocstringMeta symbolizing :param metadata.\"\"\"\n            \n        48:     def __init__(\n                    self,\n                    args: T.List[str],\n                    description: T.Optional[str],\n                    arg_name: str,\n                    type_name: T.Optional[str],\n                    is_optional: T.Optional[bool],\n                    default: T.Optional[str],\n                ) -> None:\n                    \"\"\"Initialize self.\"\"\"\n        58:         super().__init__(args, description)\n        59:         self.arg_name = arg_name\n        60:         self.type_name = type_name\n        61:         self.is_optional = is_optional\n        62:         self.default = default\n\n```\n"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T22:29:37 docstring_parser/common.py:65-80 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from docstring_parser/common.py, does not achieve full coverage:\nwhen tested, lines 65-80 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n            import typing as T\n        65: class DocstringReturns(DocstringMeta):\n        66:     \"\"\"DocstringMeta symbolizing :returns or :yields metadata.\"\"\"\n            \n        68:     def __init__(\n                    self,\n                    args: T.List[str],\n                    description: T.Optional[str],\n                    type_name: T.Optional[str],\n                    is_generator: bool,\n        74:         return_name: T.Optional[str] = None,\n                ) -> None:\n                    \"\"\"Initialize self.\"\"\"\n        77:         super().__init__(args, description)\n        78:         self.type_name = type_name\n        79:         self.is_generator = is_generator\n        80:         self.return_name = return_name\n\n```\n"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T22:29:37 docstring_parser/common.py:83-95 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from docstring_parser/common.py, does not achieve full coverage:\nwhen tested, lines 83-95 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n            import typing as T\n        83: class DocstringRaises(DocstringMeta):\n        84:     \"\"\"DocstringMeta symbolizing :raises metadata.\"\"\"\n            \n        86:     def __init__(\n                    self,\n                    args: T.List[str],\n                    description: T.Optional[str],\n                    type_name: T.Optional[str],\n                ) -> None:\n                    \"\"\"Initialize self.\"\"\"\n        93:         super().__init__(args, description)\n        94:         self.type_name = type_name\n        95:         self.description = description\n\n```\n"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T22:29:37 docstring_parser/common.py:98-110 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from docstring_parser/common.py, does not achieve full coverage:\nwhen tested, lines 98-110 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n            import typing as T\n        98: class DocstringDeprecated(DocstringMeta):\n        99:     \"\"\"DocstringMeta symbolizing deprecation metadata.\"\"\"\n            \n       101:     def __init__(\n                    self,\n                    args: T.List[str],\n                    description: T.Optional[str],\n                    version: T.Optional[str],\n                ) -> None:\n                    \"\"\"Initialize self.\"\"\"\n       108:         super().__init__(args, description)\n       109:         self.version = version\n       110:         self.description = description\n\n```\n"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T22:29:37 docstring_parser/common.py:24-42 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from docstring_parser/common.py, does not achieve full coverage:\nwhen tested, lines 24-42 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n            import typing as T\n        24: class DocstringMeta:\n        25:     \"\"\"Docstring meta information.\n            \n                Symbolizes lines in form of\n            \n                    :param arg: description\n                    :raises ValueError: if something happens\n                \"\"\"\n            \n        33:     def __init__(self, args: T.List[str], description: str) -> None:\n                    \"\"\"Initialize self.\n            \n                    :param args: list of arguments. The exact content of this variable is\n                                 dependent on the kind of docstring; it's used to distinguish between\n                                 custom docstring meta information items.\n                    :param description: associated docstring description.\n                    \"\"\"\n        41:         self.args = args\n        42:         self.description = description\n\n```\n"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T22:29:37 docstring_parser/common.py:18-21 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from docstring_parser/common.py, does not achieve full coverage:\nwhen tested, lines 18-21 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n        18: class ParseError(RuntimeError):\n        19:     \"\"\"Base class for all parsing related errors.\"\"\"\n            \n        21:     pass\n\n```\n"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T22:29:38 docstring_parser/common.py:65-80 ----
+{
+  "id": "chatcmpl-Dcf2GaFwsE8m3aZk5M0EeNF8CS6T5",
+  "choices": [
+    {
+      "finish_reason": "tool_calls",
+      "index": 0,
+      "message": {
+        "content": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{\"name\":\"DocstringReturns.__init__\"}",
+              "name": "get_info"
+            },
+            "id": "call_o9E47D5hsfqUhcrlOcFuBUvC",
+            "type": "function"
+          }
+        ],
+        "function_call": null
+      }
+    }
+  ],
+  "created": 1778106576,
+  "model": "gpt-4o-mini-2024-07-18",
+  "object": "chat.completion",
+  "system_fingerprint": "fp_7bfefa9add",
+  "usage": {
+    "completion_tokens": 19,
+    "prompt_tokens": 419,
+    "total_tokens": 438,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default"
+}
+---- 2026-05-06T22:29:38 docstring_parser/common.py:65-80 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from docstring_parser/common.py, does not achieve full coverage:\nwhen tested, lines 65-80 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n            import typing as T\n        65: class DocstringReturns(DocstringMeta):\n        66:     \"\"\"DocstringMeta symbolizing :returns or :yields metadata.\"\"\"\n            \n        68:     def __init__(\n                    self,\n                    args: T.List[str],\n                    description: T.Optional[str],\n                    type_name: T.Optional[str],\n                    is_generator: bool,\n        74:         return_name: T.Optional[str] = None,\n                ) -> None:\n                    \"\"\"Initialize self.\"\"\"\n        77:         super().__init__(args, description)\n        78:         self.type_name = type_name\n        79:         self.is_generator = is_generator\n        80:         self.return_name = return_name\n\n```\n"
+    },
+    {
+      "content": "",
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"name\":\"DocstringReturns.__init__\"}",
+            "name": "get_info"
+          },
+          "id": "call_o9E47D5hsfqUhcrlOcFuBUvC",
+          "type": "function"
+        }
+      ],
+      "function_call": null
+    },
+    {
+      "tool_call_id": "call_o9E47D5hsfqUhcrlOcFuBUvC",
+      "role": "tool",
+      "name": "get_info",
+      "content": "\"...\" below indicates omitted code.\n\n```python\nimport typing as T\n\nclass DocstringReturns(DocstringMeta):\n    ...\n\n    def __init__(self, args: T.List[str], description: T.Optional[str], type_name: T.Optional[str], is_generator: bool, return_name: T.Optional[str]=None) -> None:\n        \"\"\"Initialize self.\"\"\"\n        super().__init__(args, description)\n        self.type_name = type_name\n        self.is_generator = is_generator\n        self.return_name = return_name\n```"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T22:29:38 docstring_parser/common.py:98-110 ----
+{
+  "id": "chatcmpl-Dcf2GDKwZHhJKraHLKkw9ZgqVifHg",
+  "choices": [
+    {
+      "finish_reason": "tool_calls",
+      "index": 0,
+      "message": {
+        "content": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{\"name\":\"DocstringDeprecated\"}",
+              "name": "get_info"
+            },
+            "id": "call_vw6FMwD04BniHQsDRxi0lPVT",
+            "type": "function"
+          }
+        ],
+        "function_call": null
+      }
+    }
+  ],
+  "created": 1778106576,
+  "model": "gpt-4o-mini-2024-07-18",
+  "object": "chat.completion",
+  "system_fingerprint": "fp_ec08ae704b",
+  "usage": {
+    "completion_tokens": 16,
+    "prompt_tokens": 377,
+    "total_tokens": 393,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default"
+}
+---- 2026-05-06T22:29:39 docstring_parser/common.py:98-110 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from docstring_parser/common.py, does not achieve full coverage:\nwhen tested, lines 98-110 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n            import typing as T\n        98: class DocstringDeprecated(DocstringMeta):\n        99:     \"\"\"DocstringMeta symbolizing deprecation metadata.\"\"\"\n            \n       101:     def __init__(\n                    self,\n                    args: T.List[str],\n                    description: T.Optional[str],\n                    version: T.Optional[str],\n                ) -> None:\n                    \"\"\"Initialize self.\"\"\"\n       108:         super().__init__(args, description)\n       109:         self.version = version\n       110:         self.description = description\n\n```\n"
+    },
+    {
+      "content": "",
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"name\":\"DocstringDeprecated\"}",
+            "name": "get_info"
+          },
+          "id": "call_vw6FMwD04BniHQsDRxi0lPVT",
+          "type": "function"
+        }
+      ],
+      "function_call": null
+    },
+    {
+      "tool_call_id": "call_vw6FMwD04BniHQsDRxi0lPVT",
+      "role": "tool",
+      "name": "get_info",
+      "content": "\"...\" below indicates omitted code.\n\n```python\nimport typing as T\n\nclass DocstringDeprecated(DocstringMeta):\n    \"\"\"DocstringMeta symbolizing deprecation metadata.\"\"\"\n\n    def __init__(self, args: T.List[str], description: T.Optional[str], version: T.Optional[str]) -> None:\n        \"\"\"Initialize self.\"\"\"\n        super().__init__(args, description)\n        self.version = version\n        self.description = description\n```"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T22:29:39 docstring_parser/common.py:24-42 ----
+{
+  "id": "chatcmpl-Dcf2GLooEILfE5xRRWQovtG2i90Ya",
+  "choices": [
+    {
+      "finish_reason": "tool_calls",
+      "index": 0,
+      "message": {
+        "content": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{\"name\":\"DocstringMeta\"}",
+              "name": "get_info"
+            },
+            "id": "call_v5TgHbbqjRffwU7ErfSDzT8b",
+            "type": "function"
+          }
+        ],
+        "function_call": null
+      }
+    }
+  ],
+  "created": 1778106576,
+  "model": "gpt-4o-mini-2024-07-18",
+  "object": "chat.completion",
+  "system_fingerprint": "fp_ec08ae704b",
+  "usage": {
+    "completion_tokens": 16,
+    "prompt_tokens": 423,
+    "total_tokens": 439,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default"
+}
+---- 2026-05-06T22:29:39 docstring_parser/common.py:24-42 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from docstring_parser/common.py, does not achieve full coverage:\nwhen tested, lines 24-42 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n            import typing as T\n        24: class DocstringMeta:\n        25:     \"\"\"Docstring meta information.\n            \n                Symbolizes lines in form of\n            \n                    :param arg: description\n                    :raises ValueError: if something happens\n                \"\"\"\n            \n        33:     def __init__(self, args: T.List[str], description: str) -> None:\n                    \"\"\"Initialize self.\n            \n                    :param args: list of arguments. The exact content of this variable is\n                                 dependent on the kind of docstring; it's used to distinguish between\n                                 custom docstring meta information items.\n                    :param description: associated docstring description.\n                    \"\"\"\n        41:         self.args = args\n        42:         self.description = description\n\n```\n"
+    },
+    {
+      "content": "",
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"name\":\"DocstringMeta\"}",
+            "name": "get_info"
+          },
+          "id": "call_v5TgHbbqjRffwU7ErfSDzT8b",
+          "type": "function"
+        }
+      ],
+      "function_call": null
+    },
+    {
+      "tool_call_id": "call_v5TgHbbqjRffwU7ErfSDzT8b",
+      "role": "tool",
+      "name": "get_info",
+      "content": "\"...\" below indicates omitted code.\n\n```python\nimport typing as T\n\nclass DocstringMeta:\n    \"\"\"Docstring meta information.\n\n    Symbolizes lines in form of\n\n        :param arg: description\n        :raises ValueError: if something happens\n    \"\"\"\n\n    def __init__(self, args: T.List[str], description: str) -> None:\n        \"\"\"Initialize self.\n\n        :param args: list of arguments. The exact content of this variable is\n                     dependent on the kind of docstring; it's used to distinguish between\n                     custom docstring meta information items.\n        :param description: associated docstring description.\n        \"\"\"\n        self.args = args\n        self.description = description\n```"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T22:29:39 docstring_parser/parser.py:7-25 ----
+{
+  "id": "chatcmpl-Dcf2GJW28DFX9IGq78S1YRcJtumE6",
+  "choices": [
+    {
+      "finish_reason": "tool_calls",
+      "index": 0,
+      "message": {
+        "content": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{\"name\":\"parse\"}",
+              "name": "get_info"
+            },
+            "id": "call_hnTT2Gw8QL4g5i7OlHOD7fAe",
+            "type": "function"
+          }
+        ],
+        "function_call": null
+      }
+    }
+  ],
+  "created": 1778106576,
+  "model": "gpt-4o-mini-2024-07-18",
+  "object": "chat.completion",
+  "system_fingerprint": "fp_ec08ae704b",
+  "usage": {
+    "completion_tokens": 14,
+    "prompt_tokens": 484,
+    "total_tokens": 498,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default"
+}
+---- 2026-05-06T22:29:39 docstring_parser/parser.py:7-25 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from docstring_parser/parser.py, does not achieve full coverage:\nwhen tested, lines 7-25 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n            from docstring_parser.common import Docstring, ParseError\n            from docstring_parser.styles import STYLES, Style\n         7: def parse(text: str, style: Style = Style.auto) -> Docstring:\n                \"\"\"Parse the docstring into its components.\n            \n                :param text: docstring text to parse\n                :param style: docstring style\n                :returns: parsed docstring representation\n                \"\"\"\n            \n        15:     if style != Style.auto:\n        16:         return STYLES[style](text)\n        17:     rets = []\n        18:     for parse_ in STYLES.values():\n        19:         try:\n        20:             rets.append(parse_(text))\n        21:         except ParseError as e:\n        22:             exc = e\n        23:     if not rets:\n        24:         raise exc\n        25:     return sorted(rets, key=lambda d: len(d.meta), reverse=True)[0]\n\n```\n"
+    },
+    {
+      "content": "",
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"name\":\"parse\"}",
+            "name": "get_info"
+          },
+          "id": "call_hnTT2Gw8QL4g5i7OlHOD7fAe",
+          "type": "function"
+        }
+      ],
+      "function_call": null
+    },
+    {
+      "tool_call_id": "call_hnTT2Gw8QL4g5i7OlHOD7fAe",
+      "role": "tool",
+      "name": "get_info",
+      "content": "\"...\" below indicates omitted code.\n\n```python\nfrom docstring_parser.common import Docstring, ParseError\nfrom docstring_parser.styles import STYLES, Style\n\ndef parse(text: str, style: Style=Style.auto) -> Docstring:\n    \"\"\"Parse the docstring into its components.\n\n    :param text: docstring text to parse\n    :param style: docstring style\n    :returns: parsed docstring representation\n    \"\"\"\n    if style != Style.auto:\n        return STYLES[style](text)\n    rets = []\n    for parse_ in STYLES.values():\n        try:\n            rets.append(parse_(text))\n        except ParseError as e:\n            exc = e\n    if not rets:\n        raise exc\n    return sorted(rets, key=lambda d: len(d.meta), reverse=True)[0]\n```"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T22:29:39 docstring_parser/common.py:18-21 ----
+{
+  "id": "chatcmpl-Dcf2GBcXrz2n9S0tHq3Q54rADHVLH",
+  "choices": [
+    {
+      "finish_reason": "tool_calls",
+      "index": 0,
+      "message": {
+        "content": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{\"name\":\"ParseError\"}",
+              "name": "get_info"
+            },
+            "id": "call_Wuzhq7a4p6MWRgp87eQFmAjl",
+            "type": "function"
+          }
+        ],
+        "function_call": null
+      }
+    }
+  ],
+  "created": 1778106576,
+  "model": "gpt-4o-mini-2024-07-18",
+  "object": "chat.completion",
+  "system_fingerprint": "fp_ec08ae704b",
+  "usage": {
+    "completion_tokens": 15,
+    "prompt_tokens": 298,
+    "total_tokens": 313,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default"
+}
+---- 2026-05-06T22:29:40 docstring_parser/common.py:18-21 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from docstring_parser/common.py, does not achieve full coverage:\nwhen tested, lines 18-21 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n        18: class ParseError(RuntimeError):\n        19:     \"\"\"Base class for all parsing related errors.\"\"\"\n            \n        21:     pass\n\n```\n"
+    },
+    {
+      "content": "",
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"name\":\"ParseError\"}",
+            "name": "get_info"
+          },
+          "id": "call_Wuzhq7a4p6MWRgp87eQFmAjl",
+          "type": "function"
+        }
+      ],
+      "function_call": null
+    },
+    {
+      "tool_call_id": "call_Wuzhq7a4p6MWRgp87eQFmAjl",
+      "role": "tool",
+      "name": "get_info",
+      "content": "\"...\" below indicates omitted code.\n\n```python\nclass ParseError(RuntimeError):\n    \"\"\"Base class for all parsing related errors.\"\"\"\n    pass\n```"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T22:29:40 docstring_parser/common.py:83-95 ----
+{
+  "id": "chatcmpl-Dcf2G3KEKXAmINJGbXzDq5Q9EWXd5",
+  "choices": [
+    {
+      "finish_reason": "tool_calls",
+      "index": 0,
+      "message": {
+        "content": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{\"name\":\"DocstringRaises\"}",
+              "name": "get_info"
+            },
+            "id": "call_42ncy5QG5GcAAe85ib4SkgqP",
+            "type": "function"
+          }
+        ],
+        "function_call": null
+      }
+    }
+  ],
+  "created": 1778106576,
+  "model": "gpt-4o-mini-2024-07-18",
+  "object": "chat.completion",
+  "system_fingerprint": "fp_ec08ae704b",
+  "usage": {
+    "completion_tokens": 16,
+    "prompt_tokens": 380,
+    "total_tokens": 396,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default"
+}
+---- 2026-05-06T22:29:40 docstring_parser/common.py:83-95 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from docstring_parser/common.py, does not achieve full coverage:\nwhen tested, lines 83-95 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n            import typing as T\n        83: class DocstringRaises(DocstringMeta):\n        84:     \"\"\"DocstringMeta symbolizing :raises metadata.\"\"\"\n            \n        86:     def __init__(\n                    self,\n                    args: T.List[str],\n                    description: T.Optional[str],\n                    type_name: T.Optional[str],\n                ) -> None:\n                    \"\"\"Initialize self.\"\"\"\n        93:         super().__init__(args, description)\n        94:         self.type_name = type_name\n        95:         self.description = description\n\n```\n"
+    },
+    {
+      "content": "",
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"name\":\"DocstringRaises\"}",
+            "name": "get_info"
+          },
+          "id": "call_42ncy5QG5GcAAe85ib4SkgqP",
+          "type": "function"
+        }
+      ],
+      "function_call": null
+    },
+    {
+      "tool_call_id": "call_42ncy5QG5GcAAe85ib4SkgqP",
+      "role": "tool",
+      "name": "get_info",
+      "content": "\"...\" below indicates omitted code.\n\n```python\nimport typing as T\n\nclass DocstringRaises(DocstringMeta):\n    \"\"\"DocstringMeta symbolizing :raises metadata.\"\"\"\n\n    def __init__(self, args: T.List[str], description: T.Optional[str], type_name: T.Optional[str]) -> None:\n        \"\"\"Initialize self.\"\"\"\n        super().__init__(args, description)\n        self.type_name = type_name\n        self.description = description\n```"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T22:29:40 docstring_parser/common.py:45-62 ----
+{
+  "id": "chatcmpl-Dcf2GjTmyGoGt2OrSe9XVGuYVX494",
+  "choices": [
+    {
+      "finish_reason": "tool_calls",
+      "index": 0,
+      "message": {
+        "content": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{\"name\":\"DocstringParam.__init__\"}",
+              "name": "get_info"
+            },
+            "id": "call_xEVoOEX2xZnGXicbfyF6PWMH",
+            "type": "function"
+          }
+        ],
+        "function_call": null
+      }
+    }
+  ],
+  "created": 1778106576,
+  "model": "gpt-4o-mini-2024-07-18",
+  "object": "chat.completion",
+  "system_fingerprint": "fp_ec08ae704b",
+  "usage": {
+    "completion_tokens": 19,
+    "prompt_tokens": 426,
+    "total_tokens": 445,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default"
+}
+---- 2026-05-06T22:29:40 docstring_parser/common.py:45-62 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from docstring_parser/common.py, does not achieve full coverage:\nwhen tested, lines 45-62 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n            import typing as T\n        45: class DocstringParam(DocstringMeta):\n        46:     \"\"\"DocstringMeta symbolizing :param metadata.\"\"\"\n            \n        48:     def __init__(\n                    self,\n                    args: T.List[str],\n                    description: T.Optional[str],\n                    arg_name: str,\n                    type_name: T.Optional[str],\n                    is_optional: T.Optional[bool],\n                    default: T.Optional[str],\n                ) -> None:\n                    \"\"\"Initialize self.\"\"\"\n        58:         super().__init__(args, description)\n        59:         self.arg_name = arg_name\n        60:         self.type_name = type_name\n        61:         self.is_optional = is_optional\n        62:         self.default = default\n\n```\n"
+    },
+    {
+      "content": "",
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"name\":\"DocstringParam.__init__\"}",
+            "name": "get_info"
+          },
+          "id": "call_xEVoOEX2xZnGXicbfyF6PWMH",
+          "type": "function"
+        }
+      ],
+      "function_call": null
+    },
+    {
+      "tool_call_id": "call_xEVoOEX2xZnGXicbfyF6PWMH",
+      "role": "tool",
+      "name": "get_info",
+      "content": "\"...\" below indicates omitted code.\n\n```python\nimport typing as T\n\nclass DocstringParam(DocstringMeta):\n    ...\n\n    def __init__(self, args: T.List[str], description: T.Optional[str], arg_name: str, type_name: T.Optional[str], is_optional: T.Optional[bool], default: T.Optional[str]) -> None:\n        \"\"\"Initialize self.\"\"\"\n        super().__init__(args, description)\n        self.arg_name = arg_name\n        self.type_name = type_name\n        self.is_optional = is_optional\n        self.default = default\n```"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T22:29:40 docstring_parser/common.py:113-146 ----
+{
+  "id": "chatcmpl-Dcf2GFpKpG3Z6WFEwqKcOyNmI1krz",
+  "choices": [
+    {
+      "finish_reason": "tool_calls",
+      "index": 0,
+      "message": {
+        "content": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{\"name\": \"Docstring\"}",
+              "name": "get_info"
+            },
+            "id": "call_hwFgyrxEX4agL1V551dCqH9Z",
+            "type": "function"
+          },
+          {
+            "function": {
+              "arguments": "{\"name\": \"DocstringMeta\"}",
+              "name": "get_info"
+            },
+            "id": "call_4WLucVISWcABZizlAjX714bP",
+            "type": "function"
+          },
+          {
+            "function": {
+              "arguments": "{\"name\": \"DocstringParam\"}",
+              "name": "get_info"
+            },
+            "id": "call_dDYRnNqLfBL9S6dVtwyL6i8f",
+            "type": "function"
+          },
+          {
+            "function": {
+              "arguments": "{\"name\": \"DocstringRaises\"}",
+              "name": "get_info"
+            },
+            "id": "call_5xGef5xPtegJM5h7JV5nPqGp",
+            "type": "function"
+          },
+          {
+            "function": {
+              "arguments": "{\"name\": \"DocstringReturns\"}",
+              "name": "get_info"
+            },
+            "id": "call_bPJSBrgXfIgYQ2E3znGXCvSk",
+            "type": "function"
+          },
+          {
+            "function": {
+              "arguments": "{\"name\": \"DocstringDeprecated\"}",
+              "name": "get_info"
+            },
+            "id": "call_4llhjqSAWkYUJfZlvRHNqL0R",
+            "type": "function"
+          }
+        ],
+        "function_call": null
+      }
+    }
+  ],
+  "created": 1778106576,
+  "model": "gpt-4o-mini-2024-07-18",
+  "object": "chat.completion",
+  "system_fingerprint": "fp_ec08ae704b",
+  "usage": {
+    "completion_tokens": 111,
+    "prompt_tokens": 626,
+    "total_tokens": 737,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default"
+}
+---- 2026-05-06T22:29:41 docstring_parser/common.py:113-146 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from docstring_parser/common.py, does not achieve full coverage:\nwhen tested, lines 113-146 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n            import typing as T\n       113: class Docstring:\n       114:     \"\"\"Docstring object representation.\"\"\"\n            \n       116:     def __init__(self) -> None:\n                    \"\"\"Initialize self.\"\"\"\n       118:         self.short_description = None  # type: T.Optional[str]\n       119:         self.long_description = None  # type: T.Optional[str]\n       120:         self.blank_after_short_description = False\n       121:         self.blank_after_long_description = False\n       122:         self.meta = []  # type: T.List[DocstringMeta]\n            \n       124:     @property\n       125:     def params(self) -> T.List[DocstringParam]:\n       126:         return [item for item in self.meta if isinstance(item, DocstringParam)]\n            \n       128:     @property\n       129:     def raises(self) -> T.List[DocstringRaises]:\n       130:         return [\n       131:             item for item in self.meta if isinstance(item, DocstringRaises)\n                    ]\n            \n       134:     @property\n       135:     def returns(self) -> T.Optional[DocstringReturns]:\n       136:         for item in self.meta:\n       137:             if isinstance(item, DocstringReturns):\n       138:                 return item\n       139:         return None\n            \n       141:     @property\n       142:     def deprecation(self) -> T.Optional[DocstringDeprecated]:\n       143:         for item in self.meta:\n       144:             if isinstance(item, DocstringDeprecated):\n       145:                 return item\n       146:         return None\n\n```\n"
+    },
+    {
+      "content": "",
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"name\": \"Docstring\"}",
+            "name": "get_info"
+          },
+          "id": "call_hwFgyrxEX4agL1V551dCqH9Z",
+          "type": "function"
+        },
+        {
+          "function": {
+            "arguments": "{\"name\": \"DocstringMeta\"}",
+            "name": "get_info"
+          },
+          "id": "call_4WLucVISWcABZizlAjX714bP",
+          "type": "function"
+        },
+        {
+          "function": {
+            "arguments": "{\"name\": \"DocstringParam\"}",
+            "name": "get_info"
+          },
+          "id": "call_dDYRnNqLfBL9S6dVtwyL6i8f",
+          "type": "function"
+        },
+        {
+          "function": {
+            "arguments": "{\"name\": \"DocstringRaises\"}",
+            "name": "get_info"
+          },
+          "id": "call_5xGef5xPtegJM5h7JV5nPqGp",
+          "type": "function"
+        },
+        {
+          "function": {
+            "arguments": "{\"name\": \"DocstringReturns\"}",
+            "name": "get_info"
+          },
+          "id": "call_bPJSBrgXfIgYQ2E3znGXCvSk",
+          "type": "function"
+        },
+        {
+          "function": {
+            "arguments": "{\"name\": \"DocstringDeprecated\"}",
+            "name": "get_info"
+          },
+          "id": "call_4llhjqSAWkYUJfZlvRHNqL0R",
+          "type": "function"
+        }
+      ],
+      "function_call": null
+    },
+    {
+      "tool_call_id": "call_hwFgyrxEX4agL1V551dCqH9Z",
+      "role": "tool",
+      "name": "get_info",
+      "content": "\"...\" below indicates omitted code.\n\n```python\nimport typing as T\n\nclass Docstring:\n    \"\"\"Docstring object representation.\"\"\"\n\n    def __init__(self) -> None:\n        \"\"\"Initialize self.\"\"\"\n        self.short_description = None\n        self.long_description = None\n        self.blank_after_short_description = False\n        self.blank_after_long_description = False\n        self.meta = []\n\n    @property\n    def params(self) -> T.List[DocstringParam]:\n        ...\n\n    @property\n    def raises(self) -> T.List[DocstringRaises]:\n        ...\n\n    @property\n    def returns(self) -> T.Optional[DocstringReturns]:\n        ...\n\n    @property\n    def deprecation(self) -> T.Optional[DocstringDeprecated]:\n        ...\n```"
+    },
+    {
+      "tool_call_id": "call_4WLucVISWcABZizlAjX714bP",
+      "role": "tool",
+      "name": "get_info",
+      "content": "\"...\" below indicates omitted code.\n\n```python\nimport typing as T\n\nclass DocstringMeta:\n    \"\"\"Docstring meta information.\n\n    Symbolizes lines in form of\n\n        :param arg: description\n        :raises ValueError: if something happens\n    \"\"\"\n\n    def __init__(self, args: T.List[str], description: str) -> None:\n        \"\"\"Initialize self.\n\n        :param args: list of arguments. The exact content of this variable is\n                     dependent on the kind of docstring; it's used to distinguish between\n                     custom docstring meta information items.\n        :param description: associated docstring description.\n        \"\"\"\n        self.args = args\n        self.description = description\n```"
+    },
+    {
+      "tool_call_id": "call_dDYRnNqLfBL9S6dVtwyL6i8f",
+      "role": "tool",
+      "name": "get_info",
+      "content": "\"...\" below indicates omitted code.\n\n```python\nimport typing as T\n\nclass DocstringParam(DocstringMeta):\n    \"\"\"DocstringMeta symbolizing :param metadata.\"\"\"\n\n    def __init__(self, args: T.List[str], description: T.Optional[str], arg_name: str, type_name: T.Optional[str], is_optional: T.Optional[bool], default: T.Optional[str]) -> None:\n        \"\"\"Initialize self.\"\"\"\n        super().__init__(args, description)\n        self.arg_name = arg_name\n        self.type_name = type_name\n        self.is_optional = is_optional\n        self.default = default\n```"
+    },
+    {
+      "tool_call_id": "call_5xGef5xPtegJM5h7JV5nPqGp",
+      "role": "tool",
+      "name": "get_info",
+      "content": "\"...\" below indicates omitted code.\n\n```python\nimport typing as T\n\nclass DocstringRaises(DocstringMeta):\n    \"\"\"DocstringMeta symbolizing :raises metadata.\"\"\"\n\n    def __init__(self, args: T.List[str], description: T.Optional[str], type_name: T.Optional[str]) -> None:\n        \"\"\"Initialize self.\"\"\"\n        super().__init__(args, description)\n        self.type_name = type_name\n        self.description = description\n```"
+    },
+    {
+      "tool_call_id": "call_bPJSBrgXfIgYQ2E3znGXCvSk",
+      "role": "tool",
+      "name": "get_info",
+      "content": "\"...\" below indicates omitted code.\n\n```python\nimport typing as T\n\nclass DocstringReturns(DocstringMeta):\n    \"\"\"DocstringMeta symbolizing :returns or :yields metadata.\"\"\"\n\n    def __init__(self, args: T.List[str], description: T.Optional[str], type_name: T.Optional[str], is_generator: bool, return_name: T.Optional[str]=None) -> None:\n        \"\"\"Initialize self.\"\"\"\n        super().__init__(args, description)\n        self.type_name = type_name\n        self.is_generator = is_generator\n        self.return_name = return_name\n```"
+    },
+    {
+      "tool_call_id": "call_4llhjqSAWkYUJfZlvRHNqL0R",
+      "role": "tool",
+      "name": "get_info",
+      "content": "\"...\" below indicates omitted code.\n\n```python\nimport typing as T\n\nclass DocstringDeprecated(DocstringMeta):\n    \"\"\"DocstringMeta symbolizing deprecation metadata.\"\"\"\n\n    def __init__(self, args: T.List[str], description: T.Optional[str], version: T.Optional[str]) -> None:\n        \"\"\"Initialize self.\"\"\"\n        super().__init__(args, description)\n        self.version = version\n        self.description = description\n```"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T22:29:42 docstring_parser/common.py:65-80 ----
+{
+  "id": "chatcmpl-Dcf2Kx4ZJFH5UmkdJnRPviQ2tvF7P",
+  "choices": [
+    {
+      "finish_reason": "tool_calls",
+      "index": 0,
+      "message": {
+        "content": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{\"name\":\"DocstringMeta\"}",
+              "name": "get_info"
+            },
+            "id": "call_ojKAoRt1yIi9Q6ICxoJoCzS7",
+            "type": "function"
+          }
+        ],
+        "function_call": null
+      }
+    }
+  ],
+  "created": 1778106580,
+  "model": "gpt-4o-mini-2024-07-18",
+  "object": "chat.completion",
+  "system_fingerprint": "fp_ec08ae704b",
+  "usage": {
+    "completion_tokens": 16,
+    "prompt_tokens": 554,
+    "total_tokens": 570,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default"
+}
+---- 2026-05-06T22:29:42 docstring_parser/common.py:65-80 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from docstring_parser/common.py, does not achieve full coverage:\nwhen tested, lines 65-80 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n            import typing as T\n        65: class DocstringReturns(DocstringMeta):\n        66:     \"\"\"DocstringMeta symbolizing :returns or :yields metadata.\"\"\"\n            \n        68:     def __init__(\n                    self,\n                    args: T.List[str],\n                    description: T.Optional[str],\n                    type_name: T.Optional[str],\n                    is_generator: bool,\n        74:         return_name: T.Optional[str] = None,\n                ) -> None:\n                    \"\"\"Initialize self.\"\"\"\n        77:         super().__init__(args, description)\n        78:         self.type_name = type_name\n        79:         self.is_generator = is_generator\n        80:         self.return_name = return_name\n\n```\n"
+    },
+    {
+      "content": "",
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"name\":\"DocstringReturns.__init__\"}",
+            "name": "get_info"
+          },
+          "id": "call_o9E47D5hsfqUhcrlOcFuBUvC",
+          "type": "function"
+        }
+      ],
+      "function_call": null
+    },
+    {
+      "tool_call_id": "call_o9E47D5hsfqUhcrlOcFuBUvC",
+      "role": "tool",
+      "name": "get_info",
+      "content": "\"...\" below indicates omitted code.\n\n```python\nimport typing as T\n\nclass DocstringReturns(DocstringMeta):\n    ...\n\n    def __init__(self, args: T.List[str], description: T.Optional[str], type_name: T.Optional[str], is_generator: bool, return_name: T.Optional[str]=None) -> None:\n        \"\"\"Initialize self.\"\"\"\n        super().__init__(args, description)\n        self.type_name = type_name\n        self.is_generator = is_generator\n        self.return_name = return_name\n```"
+    },
+    {
+      "content": "",
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"name\":\"DocstringMeta\"}",
+            "name": "get_info"
+          },
+          "id": "call_ojKAoRt1yIi9Q6ICxoJoCzS7",
+          "type": "function"
+        }
+      ],
+      "function_call": null
+    },
+    {
+      "tool_call_id": "call_ojKAoRt1yIi9Q6ICxoJoCzS7",
+      "role": "tool",
+      "name": "get_info",
+      "content": "\"...\" below indicates omitted code.\n\n```python\nimport typing as T\n\nclass DocstringMeta:\n    \"\"\"Docstring meta information.\n\n    Symbolizes lines in form of\n\n        :param arg: description\n        :raises ValueError: if something happens\n    \"\"\"\n\n    def __init__(self, args: T.List[str], description: str) -> None:\n        \"\"\"Initialize self.\n\n        :param args: list of arguments. The exact content of this variable is\n                     dependent on the kind of docstring; it's used to distinguish between\n                     custom docstring meta information items.\n        :param description: associated docstring description.\n        \"\"\"\n        self.args = args\n        self.description = description\n```"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T22:29:42 docstring_parser/common.py:18-21 ----
+{
+  "id": "chatcmpl-Dcf2K78bGNnFeCeUZyIEeKCzOlc5f",
+  "choices": [
+    {
+      "finish_reason": "tool_calls",
+      "index": 0,
+      "message": {
+        "content": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{\"name\":\"docstring_parser.common\"}",
+              "name": "get_info"
+            },
+            "id": "call_QGrEFLsGpEL9fwYpE2Jv8r8P",
+            "type": "function"
+          }
+        ],
+        "function_call": null
+      }
+    }
+  ],
+  "created": 1778106580,
+  "model": "gpt-4o-mini-2024-07-18",
+  "object": "chat.completion",
+  "system_fingerprint": "fp_ec08ae704b",
+  "usage": {
+    "completion_tokens": 17,
+    "prompt_tokens": 351,
+    "total_tokens": 368,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default"
+}
+---- 2026-05-06T22:29:42 docstring_parser/common.py:18-21 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from docstring_parser/common.py, does not achieve full coverage:\nwhen tested, lines 18-21 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n        18: class ParseError(RuntimeError):\n        19:     \"\"\"Base class for all parsing related errors.\"\"\"\n            \n        21:     pass\n\n```\n"
+    },
+    {
+      "content": "",
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"name\":\"ParseError\"}",
+            "name": "get_info"
+          },
+          "id": "call_Wuzhq7a4p6MWRgp87eQFmAjl",
+          "type": "function"
+        }
+      ],
+      "function_call": null
+    },
+    {
+      "tool_call_id": "call_Wuzhq7a4p6MWRgp87eQFmAjl",
+      "role": "tool",
+      "name": "get_info",
+      "content": "\"...\" below indicates omitted code.\n\n```python\nclass ParseError(RuntimeError):\n    \"\"\"Base class for all parsing related errors.\"\"\"\n    pass\n```"
+    },
+    {
+      "content": "",
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"name\":\"docstring_parser.common\"}",
+            "name": "get_info"
+          },
+          "id": "call_QGrEFLsGpEL9fwYpE2Jv8r8P",
+          "type": "function"
+        }
+      ],
+      "function_call": null
+    },
+    {
+      "tool_call_id": "call_QGrEFLsGpEL9fwYpE2Jv8r8P",
+      "role": "tool",
+      "name": "get_info",
+      "content": "\"...\" below indicates omitted code.\n\nin docstring_parser/common.py:\n```python\n\"\"\"Common methods for parsing.\"\"\"\nimport typing as T\nPARAM_KEYWORDS = {'param', 'parameter', 'arg', 'argument', 'attribute', 'key', 'keyword'}\nRAISES_KEYWORDS = {'raises', 'raise', 'except', 'exception'}\nRETURNS_KEYWORDS = {'return', 'returns'}\nYIELDS_KEYWORDS = {'yield', 'yields'}\n\nclass ParseError(RuntimeError):\n    ...\n\nclass DocstringMeta:\n    ...\n\nclass DocstringParam(DocstringMeta):\n    ...\n\nclass DocstringReturns(DocstringMeta):\n    ...\n\nclass DocstringRaises(DocstringMeta):\n    ...\n\nclass DocstringDeprecated(DocstringMeta):\n    ...\n\nclass Docstring:\n    ...\n```"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T22:29:44 docstring_parser/common.py:18-21 ----
+{
+  "id": "chatcmpl-Dcf2M5bbMEVEg4GXjrFIcQK94Ab5H",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```python\nimport pytest\nfrom docstring_parser.common import ParseError\n\ndef test_parse_error_inheritance():\n    \"\"\"Test that ParseError is a subclass of RuntimeError.\"\"\"\n    assert issubclass(ParseError, RuntimeError)\n\ndef test_parse_error_instance():\n    \"\"\"Test that an instance of ParseError can be created.\"\"\"\n    with pytest.raises(ParseError):\n        raise ParseError(\"This is a parsing error.\")\n```",
+        "role": "assistant",
+        "tool_calls": null,
+        "function_call": null
+      }
+    }
+  ],
+  "created": 1778106582,
+  "model": "gpt-4o-mini-2024-07-18",
+  "object": "chat.completion",
+  "system_fingerprint": "fp_ec08ae704b",
+  "usage": {
+    "completion_tokens": 85,
+    "prompt_tokens": 536,
+    "total_tokens": 621,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default"
+}
+---- 2026-05-06T22:29:45 docstring_parser/common.py:24-42 ----
+{
+  "id": "chatcmpl-Dcf2KMaBP8ePKIh3QobqAtou2WNwU",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```python\nimport pytest\nfrom docstring_parser.common import DocstringMeta\n\ndef test_docstring_meta_initialization_with_empty_args():\n    \"\"\"Test initialization of DocstringMeta with empty args.\"\"\"\n    meta = DocstringMeta([], \"This is a description.\")\n    assert meta.args == []\n    assert meta.description == \"This is a description.\"\n\ndef test_docstring_meta_initialization_with_single_arg():\n    \"\"\"Test initialization of DocstringMeta with a single argument.\"\"\"\n    meta = DocstringMeta([\"arg1\"], \"This is a description.\")\n    assert meta.args == [\"arg1\"]\n    assert meta.description == \"This is a description.\"\n\ndef test_docstring_meta_initialization_with_multiple_args():\n    \"\"\"Test initialization of DocstringMeta with multiple arguments.\"\"\"\n    meta = DocstringMeta([\"arg1\", \"arg2\", \"arg3\"], \"This is a description.\")\n    assert meta.args == [\"arg1\", \"arg2\", \"arg3\"]\n    assert meta.description == \"This is a description.\"\n\ndef test_docstring_meta_initialization_with_none_description():\n    \"\"\"Test initialization of DocstringMeta with None as description.\"\"\"\n    meta = DocstringMeta([\"arg1\"], None)\n    assert meta.args == [\"arg1\"]\n    assert meta.description is None\n```",
+        "role": "assistant",
+        "tool_calls": null,
+        "function_call": null
+      }
+    }
+  ],
+  "created": 1778106580,
+  "model": "gpt-4o-mini-2024-07-18",
+  "object": "chat.completion",
+  "system_fingerprint": "fp_ec08ae704b",
+  "usage": {
+    "completion_tokens": 258,
+    "prompt_tokens": 591,
+    "total_tokens": 849,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default"
+}
+---- 2026-05-06T22:29:45 docstring_parser/common.py:83-95 ----
+{
+  "id": "chatcmpl-Dcf2KNYKhnxSLQtPxwjLlv2Ue2QSI",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```python\nimport pytest\nfrom docstring_parser.common import DocstringRaises\n\n@pytest.fixture\ndef docstring_raises():\n    \"\"\"Fixture to create a DocstringRaises instance.\"\"\"\n    return DocstringRaises(args=[\"ValueError\"], description=\"An error occurred\", type_name=\"ValueError\")\n\ndef test_docstring_raises_initialization(docstring_raises):\n    \"\"\"Test initialization of DocstringRaises.\"\"\"\n    assert docstring_raises.args == [\"ValueError\"]\n    assert docstring_raises.description == \"An error occurred\"\n    assert docstring_raises.type_name == \"ValueError\"\n\ndef test_docstring_raises_empty_args():\n    \"\"\"Test DocstringRaises with empty args.\"\"\"\n    docstring_raises = DocstringRaises(args=[], description=None, type_name=None)\n    assert docstring_raises.args == []\n    assert docstring_raises.description is None\n    assert docstring_raises.type_name is None\n\ndef test_docstring_raises_none_description():\n    \"\"\"Test DocstringRaises with None as description.\"\"\"\n    docstring_raises = DocstringRaises(args=[\"TypeError\"], description=None, type_name=\"TypeError\")\n    assert docstring_raises.args == [\"TypeError\"]\n    assert docstring_raises.description is None\n    assert docstring_raises.type_name == \"TypeError\"\n```",
+        "role": "assistant",
+        "tool_calls": null,
+        "function_call": null
+      }
+    }
+  ],
+  "created": 1778106580,
+  "model": "gpt-4o-mini-2024-07-18",
+  "object": "chat.completion",
+  "system_fingerprint": "fp_ec08ae704b",
+  "usage": {
+    "completion_tokens": 265,
+    "prompt_tokens": 497,
+    "total_tokens": 762,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default"
+}
+---- 2026-05-06T22:29:45 docstring_parser/parser.py:7-25 ----
+{
+  "id": "chatcmpl-Dcf2KeRiXl6Pv4LuGTBZTXycQXpZ0",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```python\nimport pytest\nfrom docstring_parser.common import Docstring, ParseError\nfrom docstring_parser.styles import Style\nfrom docstring_parser.parser import parse\n\ndef test_parse_with_specific_style(mocker):\n    mock_parse = mocker.patch('docstring_parser.styles.STYLES[Style.google]', return_value=Docstring())\n    result = parse(\"This is a test docstring.\", style=Style.google)\n    assert result is not None\n    mock_parse.assert_called_once_with(\"This is a test docstring.\")\n\ndef test_parse_with_auto_style(mocker):\n    mock_parse_google = mocker.patch('docstring_parser.styles.STYLES[Style.google]', return_value=Docstring())\n    mock_parse_numpy = mocker.patch('docstring_parser.styles.STYLES[Style.numpy]', return_value=Docstring())\n    result = parse(\"This is a test docstring.\")\n    assert result is not None\n    mock_parse_google.assert_called_once_with(\"This is a test docstring.\")\n    mock_parse_numpy.assert_called_once_with(\"This is a test docstring.\")\n\ndef test_parse_raises_parse_error(mocker):\n    mock_parse = mocker.patch('docstring_parser.styles.STYLES[Style.google]', side_effect=ParseError(\"Error\"))\n    with pytest.raises(ParseError):\n        parse(\"This is a test docstring.\")\n    mock_parse.assert_called_once_with(\"This is a test docstring.\")\n```",
+        "role": "assistant",
+        "tool_calls": null,
+        "function_call": null
+      }
+    }
+  ],
+  "created": 1778106580,
+  "model": "gpt-4o-mini-2024-07-18",
+  "object": "chat.completion",
+  "system_fingerprint": "fp_7bfefa9add",
+  "usage": {
+    "completion_tokens": 290,
+    "prompt_tokens": 683,
+    "total_tokens": 973,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default"
+}
+---- 2026-05-06T22:29:45 docstring_parser/common.py:98-110 ----
+{
+  "id": "chatcmpl-Dcf2KjiahlK4FUVcouLuaYFHqgjBy",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```python\nimport pytest\nfrom docstring_parser.common import DocstringDeprecated\n\n@pytest.fixture\ndef setup_deprecated_docstring(monkeypatch):\n    # Mocking any necessary dependencies or state\n    pass\n\ndef test_docstring_deprecated_initialization(setup_deprecated_docstring):\n    args = [\"arg1\", \"arg2\"]\n    description = \"This is a deprecated function.\"\n    version = \"1.0.0\"\n    \n    deprecated_docstring = DocstringDeprecated(args, description, version)\n    \n    assert deprecated_docstring.args == args\n    assert deprecated_docstring.description == description\n    assert deprecated_docstring.version == version\n\ndef test_docstring_deprecated_initialization_no_description(setup_deprecated_docstring):\n    args = [\"arg1\", \"arg2\"]\n    version = \"1.0.0\"\n    \n    deprecated_docstring = DocstringDeprecated(args, None, version)\n    \n    assert deprecated_docstring.args == args\n    assert deprecated_docstring.description is None\n    assert deprecated_docstring.version == version\n\ndef test_docstring_deprecated_initialization_no_version(setup_deprecated_docstring):\n    args = [\"arg1\", \"arg2\"]\n    description = \"This is a deprecated function.\"\n    \n    deprecated_docstring = DocstringDeprecated(args, description, None)\n    \n    assert deprecated_docstring.args == args\n    assert deprecated_docstring.description == description\n    assert deprecated_docstring.version is None\n```",
+        "role": "assistant",
+        "tool_calls": null,
+        "function_call": null
+      }
+    }
+  ],
+  "created": 1778106580,
+  "model": "gpt-4o-mini-2024-07-18",
+  "object": "chat.completion",
+  "system_fingerprint": "fp_7bfefa9add",
+  "usage": {
+    "completion_tokens": 295,
+    "prompt_tokens": 491,
+    "total_tokens": 786,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default"
+}
+---- 2026-05-06T22:29:45 docstring_parser/common.py:45-62 ----
+{
+  "id": "chatcmpl-Dcf2KpbmMXpR9WndKRFrTJp5TiFbl",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```python\nimport pytest\nfrom docstring_parser.common import DocstringParam\n\n@pytest.fixture\ndef docstring_param_data():\n    return {\n        \"args\": [\"arg1\", \"arg2\"],\n        \"description\": \"This is a test parameter.\",\n        \"arg_name\": \"test_param\",\n        \"type_name\": \"str\",\n        \"is_optional\": False,\n        \"default\": None\n    }\n\ndef test_docstring_param_initialization(docstring_param_data):\n    param = DocstringParam(\n        args=docstring_param_data[\"args\"],\n        description=docstring_param_data[\"description\"],\n        arg_name=docstring_param_data[\"arg_name\"],\n        type_name=docstring_param_data[\"type_name\"],\n        is_optional=docstring_param_data[\"is_optional\"],\n        default=docstring_param_data[\"default\"]\n    )\n    \n    assert param.arg_name == docstring_param_data[\"arg_name\"]\n    assert param.type_name == docstring_param_data[\"type_name\"]\n    assert param.is_optional == docstring_param_data[\"is_optional\"]\n    assert param.default == docstring_param_data[\"default\"]\n\ndef test_docstring_param_with_optional_and_default():\n    param = DocstringParam(\n        args=[\"arg1\"],\n        description=\"An optional parameter.\",\n        arg_name=\"optional_param\",\n        type_name=\"int\",\n        is_optional=True,\n        default=\"10\"\n    )\n    \n    assert param.arg_name == \"optional_param\"\n    assert param.type_name == \"int\"\n    assert param.is_optional is True\n    assert param.default == \"10\"\n```",
+        "role": "assistant",
+        "tool_calls": null,
+        "function_call": null
+      }
+    }
+  ],
+  "created": 1778106580,
+  "model": "gpt-4o-mini-2024-07-18",
+  "object": "chat.completion",
+  "system_fingerprint": "fp_ec08ae704b",
+  "usage": {
+    "completion_tokens": 318,
+    "prompt_tokens": 572,
+    "total_tokens": 890,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default"
+}
+---- 2026-05-06T22:29:46 docstring_parser/common.py:65-80 ----
+{
+  "id": "chatcmpl-Dcf2MZfMz5546Y8jB7b49qtvKDcfq",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```python\nimport pytest\nfrom docstring_parser.common import DocstringReturns\n\n@pytest.fixture\ndef docstring_returns():\n    \"\"\"Fixture to create a DocstringReturns instance.\"\"\"\n    return DocstringReturns(\n        args=['arg1', 'arg2'],\n        description='This is a test description.',\n        type_name='int',\n        is_generator=False,\n        return_name='result'\n    )\n\ndef test_docstring_returns_initialization(docstring_returns):\n    \"\"\"Test the initialization of DocstringReturns.\"\"\"\n    assert docstring_returns.args == ['arg1', 'arg2']\n    assert docstring_returns.description == 'This is a test description.'\n    assert docstring_returns.type_name == 'int'\n    assert docstring_returns.is_generator is False\n    assert docstring_returns.return_name == 'result'\n\ndef test_docstring_returns_with_optional_return_name():\n    \"\"\"Test DocstringReturns with default return_name.\"\"\"\n    instance = DocstringReturns(\n        args=['arg1'],\n        description='Another description.',\n        type_name='str',\n        is_generator=True\n    )\n    assert instance.return_name is None\n    assert instance.is_generator is True\n```",
+        "role": "assistant",
+        "tool_calls": null,
+        "function_call": null
+      }
+    }
+  ],
+  "created": 1778106582,
+  "model": "gpt-4o-mini-2024-07-18",
+  "object": "chat.completion",
+  "system_fingerprint": "fp_ec08ae704b",
+  "usage": {
+    "completion_tokens": 232,
+    "prompt_tokens": 722,
+    "total_tokens": 954,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default"
+}
+---- 2026-05-06T22:29:46 docstring_parser/common.py:113-146 ----
+{
+  "id": "chatcmpl-Dcf2KLu3pLweTlbgWbX5tkmUi9D6y",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```python\nimport pytest\n\nclass TestDocstring:\n    @pytest.fixture\n    def docstring(self):\n        from docstring_parser.common import Docstring, DocstringParam, DocstringRaises, DocstringReturns, DocstringDeprecated\n        \n        ds = Docstring()\n        ds.meta = [\n            DocstringParam(['arg1'], 'First argument', 'arg1', 'str', False, None),\n            DocstringRaises(['ValueError'], 'If something goes wrong', 'ValueError'),\n            DocstringReturns(['return'], 'Return value', 'int', False),\n            DocstringDeprecated(['deprecated'], 'This function is deprecated', '1.0')\n        ]\n        return ds\n\n    def test_params_property(self, docstring):\n        params = docstring.params\n        assert len(params) == 1\n        assert params[0].arg_name == 'arg1'\n        assert params[0].description == 'First argument'\n\n    def test_raises_property(self, docstring):\n        raises = docstring.raises\n        assert len(raises) == 1\n        assert raises[0].type_name == 'ValueError'\n        assert raises[0].description == 'If something goes wrong'\n\n    def test_returns_property(self, docstring):\n        returns = docstring.returns\n        assert returns is not None\n        assert returns.type_name == 'int'\n        assert returns.description == 'Return value'\n\n    def test_deprecation_property(self, docstring):\n        deprecation = docstring.deprecation\n        assert deprecation is not None\n        assert deprecation.version == '1.0'\n        assert deprecation.description == 'This function is deprecated'\n```",
+        "role": "assistant",
+        "tool_calls": null,
+        "function_call": null
+      }
+    }
+  ],
+  "created": 1778106580,
+  "model": "gpt-4o-mini-2024-07-18",
+  "object": "chat.completion",
+  "system_fingerprint": "fp_ec08ae704b",
+  "usage": {
+    "completion_tokens": 342,
+    "prompt_tokens": 1625,
+    "total_tokens": 1967,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default"
+}
+---- 2026-05-06T22:29:46 docstring_parser/common.py:18-21 ----
+..........                                                               [100%]
+
+---- 2026-05-06T22:29:46 docstring_parser/common.py:18-21 ----
+Saved as /output/coverup-tests/test_coverup_1.py
+
+---- 2026-05-06T22:29:47 docstring_parser/common.py:24-42 ----
+....................                                                     [100%]
+
+---- 2026-05-06T22:29:47 docstring_parser/common.py:24-42 ----
+Saved as /output/coverup-tests/test_coverup_2.py
+
+---- 2026-05-06T22:29:47 docstring_parser/common.py:83-95 ----
+...............                                                          [100%]
+
+---- 2026-05-06T22:29:47 docstring_parser/common.py:83-95 ----
+Saved as /output/coverup-tests/test_coverup_3.py
+
+---- 2026-05-06T22:29:47 docstring_parser/parser.py:7-25 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from docstring_parser/parser.py, does not achieve full coverage:\nwhen tested, lines 7-25 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n            from docstring_parser.common import Docstring, ParseError\n            from docstring_parser.styles import STYLES, Style\n         7: def parse(text: str, style: Style = Style.auto) -> Docstring:\n                \"\"\"Parse the docstring into its components.\n            \n                :param text: docstring text to parse\n                :param style: docstring style\n                :returns: parsed docstring representation\n                \"\"\"\n            \n        15:     if style != Style.auto:\n        16:         return STYLES[style](text)\n        17:     rets = []\n        18:     for parse_ in STYLES.values():\n        19:         try:\n        20:             rets.append(parse_(text))\n        21:         except ParseError as e:\n        22:             exc = e\n        23:     if not rets:\n        24:         raise exc\n        25:     return sorted(rets, key=lambda d: len(d.meta), reverse=True)[0]\n\n```\n"
+    },
+    {
+      "content": "",
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"name\":\"parse\"}",
+            "name": "get_info"
+          },
+          "id": "call_hnTT2Gw8QL4g5i7OlHOD7fAe",
+          "type": "function"
+        }
+      ],
+      "function_call": null
+    },
+    {
+      "tool_call_id": "call_hnTT2Gw8QL4g5i7OlHOD7fAe",
+      "role": "tool",
+      "name": "get_info",
+      "content": "\"...\" below indicates omitted code.\n\n```python\nfrom docstring_parser.common import Docstring, ParseError\nfrom docstring_parser.styles import STYLES, Style\n\ndef parse(text: str, style: Style=Style.auto) -> Docstring:\n    \"\"\"Parse the docstring into its components.\n\n    :param text: docstring text to parse\n    :param style: docstring style\n    :returns: parsed docstring representation\n    \"\"\"\n    if style != Style.auto:\n        return STYLES[style](text)\n    rets = []\n    for parse_ in STYLES.values():\n        try:\n            rets.append(parse_(text))\n        except ParseError as e:\n            exc = e\n    if not rets:\n        raise exc\n    return sorted(rets, key=lambda d: len(d.meta), reverse=True)[0]\n```"
+    },
+    {
+      "content": "```python\nimport pytest\nfrom docstring_parser.common import Docstring, ParseError\nfrom docstring_parser.styles import Style\nfrom docstring_parser.parser import parse\n\ndef test_parse_with_specific_style(mocker):\n    mock_parse = mocker.patch('docstring_parser.styles.STYLES[Style.google]', return_value=Docstring())\n    result = parse(\"This is a test docstring.\", style=Style.google)\n    assert result is not None\n    mock_parse.assert_called_once_with(\"This is a test docstring.\")\n\ndef test_parse_with_auto_style(mocker):\n    mock_parse_google = mocker.patch('docstring_parser.styles.STYLES[Style.google]', return_value=Docstring())\n    mock_parse_numpy = mocker.patch('docstring_parser.styles.STYLES[Style.numpy]', return_value=Docstring())\n    result = parse(\"This is a test docstring.\")\n    assert result is not None\n    mock_parse_google.assert_called_once_with(\"This is a test docstring.\")\n    mock_parse_numpy.assert_called_once_with(\"This is a test docstring.\")\n\ndef test_parse_raises_parse_error(mocker):\n    mock_parse = mocker.patch('docstring_parser.styles.STYLES[Style.google]', side_effect=ParseError(\"Error\"))\n    with pytest.raises(ParseError):\n        parse(\"This is a test docstring.\")\n    mock_parse.assert_called_once_with(\"This is a test docstring.\")\n```",
+      "role": "assistant",
+      "tool_calls": null,
+      "function_call": null
+    },
+    {
+      "role": "user",
+      "content": "Executing the test yields an error, shown below.\nModify or rewrite the test to correct it; respond only with the complete Python code in backticks.\nUse the get_info tool function as necessary.\n\nmocker = <pytest_mock.plugin.MockerFixture object at 0x715815721f00>\n\n    def test_parse_with_specific_style(mocker):\n>       mock_parse = mocker.patch('docstring_parser.styles.STYLES[Style.google]', return_value=Docstring())\n\ncoverup-tests/tmp_test_bsuc2fta.py:7: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/usr/local/lib/python3.10/site-packages/pytest_mock/plugin.py:440: in __call__\n    return self._start_patch(\n/usr/local/lib/python3.10/site-packages/pytest_mock/plugin.py:258: in _start_patch\n    mocked: MockType = p.start()\n/usr/local/lib/python3.10/unittest/mock.py:1585: in start\n    result = self.__enter__()\n/usr/local/lib/python3.10/unittest/mock.py:1421: in __enter__\n    self.target = self.getter()\n/usr/local/lib/python3.10/unittest/mock.py:1608: in <lambda>\n    getter = lambda: _importer(target)\n/usr/local/lib/python3.10/unittest/mock.py:1251: in _importer\n    thing = _dot_lookup(thing, comp, import_path)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nthing = <module 'docstring_parser.styles' from '/output/docstring_parser/styles.py'>\ncomp = 'STYLES[Style', import_path = 'docstring_parser.styles.STYLES[Style'\n\n    def _dot_lookup(thing, comp, import_path):\n        try:\n            return getattr(thing, comp)\n        except AttributeError:\n>           __import__(import_path)\nE           ModuleNotFoundError: No module named 'docstring_parser.styles.STYLES[Style'; 'docstring_parser.styles' is not a package\n\n/usr/local/lib/python3.10/unittest/mock.py:1240: ModuleNotFoundError\n"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T22:29:47 docstring_parser/common.py:98-110 ----
+...............                                                          [100%]
+
+---- 2026-05-06T22:29:48 docstring_parser/common.py:98-110 ----
+Saved as /output/coverup-tests/test_coverup_4.py
+
+---- 2026-05-06T22:29:48 docstring_parser/common.py:45-62 ----
+..........                                                               [100%]
+
+---- 2026-05-06T22:29:48 docstring_parser/common.py:45-62 ----
+Saved as /output/coverup-tests/test_coverup_5.py
+
+---- 2026-05-06T22:29:48 docstring_parser/common.py:65-80 ----
+..........                                                               [100%]
+
+---- 2026-05-06T22:29:48 docstring_parser/common.py:65-80 ----
+Saved as /output/coverup-tests/test_coverup_6.py
+
+---- 2026-05-06T22:29:48 docstring_parser/parser.py:7-25 ----
+{
+  "id": "chatcmpl-Dcf2QvloxiJnzqYkc0hUIZBDWEhoY",
+  "choices": [
+    {
+      "finish_reason": "tool_calls",
+      "index": 0,
+      "message": {
+        "content": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{\"name\":\"STYLES\"}",
+              "name": "get_info"
+            },
+            "id": "call_kx0jBRj1Q0cLkHsAJK0KfLVG",
+            "type": "function"
+          }
+        ],
+        "function_call": null
+      }
+    }
+  ],
+  "created": 1778106586,
+  "model": "gpt-4o-mini-2024-07-18",
+  "object": "chat.completion",
+  "system_fingerprint": "fp_ec08ae704b",
+  "usage": {
+    "completion_tokens": 16,
+    "prompt_tokens": 1483,
+    "total_tokens": 1499,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default"
+}
+---- 2026-05-06T22:29:48 docstring_parser/parser.py:7-25 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from docstring_parser/parser.py, does not achieve full coverage:\nwhen tested, lines 7-25 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n            from docstring_parser.common import Docstring, ParseError\n            from docstring_parser.styles import STYLES, Style\n         7: def parse(text: str, style: Style = Style.auto) -> Docstring:\n                \"\"\"Parse the docstring into its components.\n            \n                :param text: docstring text to parse\n                :param style: docstring style\n                :returns: parsed docstring representation\n                \"\"\"\n            \n        15:     if style != Style.auto:\n        16:         return STYLES[style](text)\n        17:     rets = []\n        18:     for parse_ in STYLES.values():\n        19:         try:\n        20:             rets.append(parse_(text))\n        21:         except ParseError as e:\n        22:             exc = e\n        23:     if not rets:\n        24:         raise exc\n        25:     return sorted(rets, key=lambda d: len(d.meta), reverse=True)[0]\n\n```\n"
+    },
+    {
+      "content": "",
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"name\":\"parse\"}",
+            "name": "get_info"
+          },
+          "id": "call_hnTT2Gw8QL4g5i7OlHOD7fAe",
+          "type": "function"
+        }
+      ],
+      "function_call": null
+    },
+    {
+      "tool_call_id": "call_hnTT2Gw8QL4g5i7OlHOD7fAe",
+      "role": "tool",
+      "name": "get_info",
+      "content": "\"...\" below indicates omitted code.\n\n```python\nfrom docstring_parser.common import Docstring, ParseError\nfrom docstring_parser.styles import STYLES, Style\n\ndef parse(text: str, style: Style=Style.auto) -> Docstring:\n    \"\"\"Parse the docstring into its components.\n\n    :param text: docstring text to parse\n    :param style: docstring style\n    :returns: parsed docstring representation\n    \"\"\"\n    if style != Style.auto:\n        return STYLES[style](text)\n    rets = []\n    for parse_ in STYLES.values():\n        try:\n            rets.append(parse_(text))\n        except ParseError as e:\n            exc = e\n    if not rets:\n        raise exc\n    return sorted(rets, key=lambda d: len(d.meta), reverse=True)[0]\n```"
+    },
+    {
+      "content": "```python\nimport pytest\nfrom docstring_parser.common import Docstring, ParseError\nfrom docstring_parser.styles import Style\nfrom docstring_parser.parser import parse\n\ndef test_parse_with_specific_style(mocker):\n    mock_parse = mocker.patch('docstring_parser.styles.STYLES[Style.google]', return_value=Docstring())\n    result = parse(\"This is a test docstring.\", style=Style.google)\n    assert result is not None\n    mock_parse.assert_called_once_with(\"This is a test docstring.\")\n\ndef test_parse_with_auto_style(mocker):\n    mock_parse_google = mocker.patch('docstring_parser.styles.STYLES[Style.google]', return_value=Docstring())\n    mock_parse_numpy = mocker.patch('docstring_parser.styles.STYLES[Style.numpy]', return_value=Docstring())\n    result = parse(\"This is a test docstring.\")\n    assert result is not None\n    mock_parse_google.assert_called_once_with(\"This is a test docstring.\")\n    mock_parse_numpy.assert_called_once_with(\"This is a test docstring.\")\n\ndef test_parse_raises_parse_error(mocker):\n    mock_parse = mocker.patch('docstring_parser.styles.STYLES[Style.google]', side_effect=ParseError(\"Error\"))\n    with pytest.raises(ParseError):\n        parse(\"This is a test docstring.\")\n    mock_parse.assert_called_once_with(\"This is a test docstring.\")\n```",
+      "role": "assistant",
+      "tool_calls": null,
+      "function_call": null
+    },
+    {
+      "role": "user",
+      "content": "Executing the test yields an error, shown below.\nModify or rewrite the test to correct it; respond only with the complete Python code in backticks.\nUse the get_info tool function as necessary.\n\nmocker = <pytest_mock.plugin.MockerFixture object at 0x715815721f00>\n\n    def test_parse_with_specific_style(mocker):\n>       mock_parse = mocker.patch('docstring_parser.styles.STYLES[Style.google]', return_value=Docstring())\n\ncoverup-tests/tmp_test_bsuc2fta.py:7: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/usr/local/lib/python3.10/site-packages/pytest_mock/plugin.py:440: in __call__\n    return self._start_patch(\n/usr/local/lib/python3.10/site-packages/pytest_mock/plugin.py:258: in _start_patch\n    mocked: MockType = p.start()\n/usr/local/lib/python3.10/unittest/mock.py:1585: in start\n    result = self.__enter__()\n/usr/local/lib/python3.10/unittest/mock.py:1421: in __enter__\n    self.target = self.getter()\n/usr/local/lib/python3.10/unittest/mock.py:1608: in <lambda>\n    getter = lambda: _importer(target)\n/usr/local/lib/python3.10/unittest/mock.py:1251: in _importer\n    thing = _dot_lookup(thing, comp, import_path)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nthing = <module 'docstring_parser.styles' from '/output/docstring_parser/styles.py'>\ncomp = 'STYLES[Style', import_path = 'docstring_parser.styles.STYLES[Style'\n\n    def _dot_lookup(thing, comp, import_path):\n        try:\n            return getattr(thing, comp)\n        except AttributeError:\n>           __import__(import_path)\nE           ModuleNotFoundError: No module named 'docstring_parser.styles.STYLES[Style'; 'docstring_parser.styles' is not a package\n\n/usr/local/lib/python3.10/unittest/mock.py:1240: ModuleNotFoundError\n"
+    },
+    {
+      "content": "",
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"name\":\"STYLES\"}",
+            "name": "get_info"
+          },
+          "id": "call_kx0jBRj1Q0cLkHsAJK0KfLVG",
+          "type": "function"
+        }
+      ],
+      "function_call": null
+    },
+    {
+      "tool_call_id": "call_kx0jBRj1Q0cLkHsAJK0KfLVG",
+      "role": "tool",
+      "name": "get_info",
+      "content": "\"...\" below indicates omitted code.\n\nin docstring_parser/styles.py:\n```python\nfrom docstring_parser import google, numpydoc, rest\nSTYLES = {Style.rest: rest.parse, Style.google: google.parse, Style.numpydoc: numpydoc.parse}\n```"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T22:29:49 docstring_parser/common.py:113-146 ----
+....................                                                     [100%]
+
+---- 2026-05-06T22:29:49 docstring_parser/common.py:113-146 ----
+Saved as /output/coverup-tests/test_coverup_7.py
+
+---- 2026-05-06T22:29:53 docstring_parser/parser.py:7-25 ----
+{
+  "id": "chatcmpl-Dcf2SEgeygj0qUvS2n7aFIqcsQBgE",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```python\nimport pytest\nfrom docstring_parser.common import Docstring, ParseError\nfrom docstring_parser.styles import Style\nfrom docstring_parser.parser import parse\n\ndef test_parse_with_specific_style(mocker):\n    mock_parse = mocker.patch('docstring_parser.styles.STYLES[Style.google]', return_value=Docstring())\n    result = parse(\"This is a test docstring.\", style=Style.google)\n    assert result is not None\n    mock_parse.assert_called_once_with(\"This is a test docstring.\")\n\ndef test_parse_with_auto_style(mocker):\n    mock_parse_google = mocker.patch('docstring_parser.styles.STYLES[Style.google]', return_value=Docstring())\n    mock_parse_numpy = mocker.patch('docstring_parser.styles.STYLES[Style.numpydoc]', return_value=Docstring())\n    result = parse(\"This is a test docstring.\")\n    assert result is not None\n    mock_parse_google.assert_called_once_with(\"This is a test docstring.\")\n    mock_parse_numpy.assert_called_once_with(\"This is a test docstring.\")\n\ndef test_parse_raises_parse_error(mocker):\n    mock_parse = mocker.patch('docstring_parser.styles.STYLES[Style.google]', side_effect=ParseError(\"Error\"))\n    with pytest.raises(ParseError):\n        parse(\"This is a test docstring.\")\n    mock_parse.assert_called_once_with(\"This is a test docstring.\")\n```",
+        "role": "assistant",
+        "tool_calls": null,
+        "function_call": null
+      }
+    }
+  ],
+  "created": 1778106588,
+  "model": "gpt-4o-mini-2024-07-18",
+  "object": "chat.completion",
+  "system_fingerprint": "fp_ec08ae704b",
+  "usage": {
+    "completion_tokens": 293,
+    "prompt_tokens": 1568,
+    "total_tokens": 1861,
+    "prompt_tokens_details": {
+      "cached_tokens": 1408,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default"
+}
+---- 2026-05-06T22:29:55 docstring_parser/parser.py:7-25 ----
+{
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "messages": [
+    {
+      "role": "user",
+      "content": "\nYou are an expert Python test-driven developer.\nThe code below, extracted from docstring_parser/parser.py, does not achieve full coverage:\nwhen tested, lines 7-25 do not execute.\nCreate new pytest test functions that execute all missing lines and branches, always making\nsure that each test is correct and indeed improves coverage.\nUse the get_info tool function as necessary.\nAlways send entire Python test scripts when proposing a new test or correcting one you\npreviously proposed.\nBe sure to include assertions in the test that verify any applicable postconditions.\nPlease also make VERY SURE to clean up after the test, so as to avoid state pollution;\nuse 'monkeypatch' or 'pytest-mock' if appropriate.\nWrite as little top-level code as possible, and in particular do not include any top-level code\ncalling into pytest.main or the test itself.\nRespond ONLY with the Python code enclosed in backticks, without any explanation.\n```python\n            from docstring_parser.common import Docstring, ParseError\n            from docstring_parser.styles import STYLES, Style\n         7: def parse(text: str, style: Style = Style.auto) -> Docstring:\n                \"\"\"Parse the docstring into its components.\n            \n                :param text: docstring text to parse\n                :param style: docstring style\n                :returns: parsed docstring representation\n                \"\"\"\n            \n        15:     if style != Style.auto:\n        16:         return STYLES[style](text)\n        17:     rets = []\n        18:     for parse_ in STYLES.values():\n        19:         try:\n        20:             rets.append(parse_(text))\n        21:         except ParseError as e:\n        22:             exc = e\n        23:     if not rets:\n        24:         raise exc\n        25:     return sorted(rets, key=lambda d: len(d.meta), reverse=True)[0]\n\n```\n"
+    },
+    {
+      "content": "",
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"name\":\"parse\"}",
+            "name": "get_info"
+          },
+          "id": "call_hnTT2Gw8QL4g5i7OlHOD7fAe",
+          "type": "function"
+        }
+      ],
+      "function_call": null
+    },
+    {
+      "tool_call_id": "call_hnTT2Gw8QL4g5i7OlHOD7fAe",
+      "role": "tool",
+      "name": "get_info",
+      "content": "\"...\" below indicates omitted code.\n\n```python\nfrom docstring_parser.common import Docstring, ParseError\nfrom docstring_parser.styles import STYLES, Style\n\ndef parse(text: str, style: Style=Style.auto) -> Docstring:\n    \"\"\"Parse the docstring into its components.\n\n    :param text: docstring text to parse\n    :param style: docstring style\n    :returns: parsed docstring representation\n    \"\"\"\n    if style != Style.auto:\n        return STYLES[style](text)\n    rets = []\n    for parse_ in STYLES.values():\n        try:\n            rets.append(parse_(text))\n        except ParseError as e:\n            exc = e\n    if not rets:\n        raise exc\n    return sorted(rets, key=lambda d: len(d.meta), reverse=True)[0]\n```"
+    },
+    {
+      "content": "```python\nimport pytest\nfrom docstring_parser.common import Docstring, ParseError\nfrom docstring_parser.styles import Style\nfrom docstring_parser.parser import parse\n\ndef test_parse_with_specific_style(mocker):\n    mock_parse = mocker.patch('docstring_parser.styles.STYLES[Style.google]', return_value=Docstring())\n    result = parse(\"This is a test docstring.\", style=Style.google)\n    assert result is not None\n    mock_parse.assert_called_once_with(\"This is a test docstring.\")\n\ndef test_parse_with_auto_style(mocker):\n    mock_parse_google = mocker.patch('docstring_parser.styles.STYLES[Style.google]', return_value=Docstring())\n    mock_parse_numpy = mocker.patch('docstring_parser.styles.STYLES[Style.numpy]', return_value=Docstring())\n    result = parse(\"This is a test docstring.\")\n    assert result is not None\n    mock_parse_google.assert_called_once_with(\"This is a test docstring.\")\n    mock_parse_numpy.assert_called_once_with(\"This is a test docstring.\")\n\ndef test_parse_raises_parse_error(mocker):\n    mock_parse = mocker.patch('docstring_parser.styles.STYLES[Style.google]', side_effect=ParseError(\"Error\"))\n    with pytest.raises(ParseError):\n        parse(\"This is a test docstring.\")\n    mock_parse.assert_called_once_with(\"This is a test docstring.\")\n```",
+      "role": "assistant",
+      "tool_calls": null,
+      "function_call": null
+    },
+    {
+      "role": "user",
+      "content": "Executing the test yields an error, shown below.\nModify or rewrite the test to correct it; respond only with the complete Python code in backticks.\nUse the get_info tool function as necessary.\n\nmocker = <pytest_mock.plugin.MockerFixture object at 0x715815721f00>\n\n    def test_parse_with_specific_style(mocker):\n>       mock_parse = mocker.patch('docstring_parser.styles.STYLES[Style.google]', return_value=Docstring())\n\ncoverup-tests/tmp_test_bsuc2fta.py:7: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/usr/local/lib/python3.10/site-packages/pytest_mock/plugin.py:440: in __call__\n    return self._start_patch(\n/usr/local/lib/python3.10/site-packages/pytest_mock/plugin.py:258: in _start_patch\n    mocked: MockType = p.start()\n/usr/local/lib/python3.10/unittest/mock.py:1585: in start\n    result = self.__enter__()\n/usr/local/lib/python3.10/unittest/mock.py:1421: in __enter__\n    self.target = self.getter()\n/usr/local/lib/python3.10/unittest/mock.py:1608: in <lambda>\n    getter = lambda: _importer(target)\n/usr/local/lib/python3.10/unittest/mock.py:1251: in _importer\n    thing = _dot_lookup(thing, comp, import_path)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nthing = <module 'docstring_parser.styles' from '/output/docstring_parser/styles.py'>\ncomp = 'STYLES[Style', import_path = 'docstring_parser.styles.STYLES[Style'\n\n    def _dot_lookup(thing, comp, import_path):\n        try:\n            return getattr(thing, comp)\n        except AttributeError:\n>           __import__(import_path)\nE           ModuleNotFoundError: No module named 'docstring_parser.styles.STYLES[Style'; 'docstring_parser.styles' is not a package\n\n/usr/local/lib/python3.10/unittest/mock.py:1240: ModuleNotFoundError\n"
+    },
+    {
+      "content": "",
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"name\":\"STYLES\"}",
+            "name": "get_info"
+          },
+          "id": "call_kx0jBRj1Q0cLkHsAJK0KfLVG",
+          "type": "function"
+        }
+      ],
+      "function_call": null
+    },
+    {
+      "tool_call_id": "call_kx0jBRj1Q0cLkHsAJK0KfLVG",
+      "role": "tool",
+      "name": "get_info",
+      "content": "\"...\" below indicates omitted code.\n\nin docstring_parser/styles.py:\n```python\nfrom docstring_parser import google, numpydoc, rest\nSTYLES = {Style.rest: rest.parse, Style.google: google.parse, Style.numpydoc: numpydoc.parse}\n```"
+    },
+    {
+      "content": "```python\nimport pytest\nfrom docstring_parser.common import Docstring, ParseError\nfrom docstring_parser.styles import Style\nfrom docstring_parser.parser import parse\n\ndef test_parse_with_specific_style(mocker):\n    mock_parse = mocker.patch('docstring_parser.styles.STYLES[Style.google]', return_value=Docstring())\n    result = parse(\"This is a test docstring.\", style=Style.google)\n    assert result is not None\n    mock_parse.assert_called_once_with(\"This is a test docstring.\")\n\ndef test_parse_with_auto_style(mocker):\n    mock_parse_google = mocker.patch('docstring_parser.styles.STYLES[Style.google]', return_value=Docstring())\n    mock_parse_numpy = mocker.patch('docstring_parser.styles.STYLES[Style.numpydoc]', return_value=Docstring())\n    result = parse(\"This is a test docstring.\")\n    assert result is not None\n    mock_parse_google.assert_called_once_with(\"This is a test docstring.\")\n    mock_parse_numpy.assert_called_once_with(\"This is a test docstring.\")\n\ndef test_parse_raises_parse_error(mocker):\n    mock_parse = mocker.patch('docstring_parser.styles.STYLES[Style.google]', side_effect=ParseError(\"Error\"))\n    with pytest.raises(ParseError):\n        parse(\"This is a test docstring.\")\n    mock_parse.assert_called_once_with(\"This is a test docstring.\")\n```",
+      "role": "assistant",
+      "tool_calls": null,
+      "function_call": null
+    },
+    {
+      "role": "user",
+      "content": "Executing the test yields an error, shown below.\nModify or rewrite the test to correct it; respond only with the complete Python code in backticks.\nUse the get_info tool function as necessary.\n\nmocker = <pytest_mock.plugin.MockerFixture object at 0x72034d505f00>\n\n    def test_parse_with_specific_style(mocker):\n>       mock_parse = mocker.patch('docstring_parser.styles.STYLES[Style.google]', return_value=Docstring())\n\ncoverup-tests/tmp_test__7tnjf26.py:7: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/usr/local/lib/python3.10/site-packages/pytest_mock/plugin.py:440: in __call__\n    return self._start_patch(\n/usr/local/lib/python3.10/site-packages/pytest_mock/plugin.py:258: in _start_patch\n    mocked: MockType = p.start()\n/usr/local/lib/python3.10/unittest/mock.py:1585: in start\n    result = self.__enter__()\n/usr/local/lib/python3.10/unittest/mock.py:1421: in __enter__\n    self.target = self.getter()\n/usr/local/lib/python3.10/unittest/mock.py:1608: in <lambda>\n    getter = lambda: _importer(target)\n/usr/local/lib/python3.10/unittest/mock.py:1251: in _importer\n    thing = _dot_lookup(thing, comp, import_path)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nthing = <module 'docstring_parser.styles' from '/output/docstring_parser/styles.py'>\ncomp = 'STYLES[Style', import_path = 'docstring_parser.styles.STYLES[Style'\n\n    def _dot_lookup(thing, comp, import_path):\n        try:\n            return getattr(thing, comp)\n        except AttributeError:\n>           __import__(import_path)\nE           ModuleNotFoundError: No module named 'docstring_parser.styles.STYLES[Style'; 'docstring_parser.styles' is not a package\n\n/usr/local/lib/python3.10/unittest/mock.py:1240: ModuleNotFoundError\n"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_info",
+        "description": "Returns information about a symbol.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "class, function or method name, as in 'f' for function f or 'C.foo' for method foo in class C."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  ]
+}
+---- 2026-05-06T22:29:59 docstring_parser/parser.py:7-25 ----
+{
+  "id": "chatcmpl-Dcf2ZQFlNTgqryBs0nEmh2bAqTQiJ",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "```python\nimport pytest\nfrom docstring_parser.common import Docstring, ParseError\nfrom docstring_parser.styles import Style\nfrom docstring_parser.parser import parse\n\ndef test_parse_with_specific_style(mocker):\n    mock_parse = mocker.patch('docstring_parser.styles.STYLES[Style.google]', return_value=Docstring())\n    result = parse(\"This is a test docstring.\", style=Style.google)\n    assert result is not None\n    mock_parse.assert_called_once()\n\ndef test_parse_with_auto_style(mocker):\n    mock_parse_google = mocker.patch('docstring_parser.styles.STYLES[Style.google]', return_value=Docstring())\n    mock_parse_numpy = mocker.patch('docstring_parser.styles.STYLES[Style.numpydoc]', return_value=Docstring())\n    result = parse(\"This is a test docstring.\")\n    assert result is not None\n    mock_parse_google.assert_called_once()\n    mock_parse_numpy.assert_called_once()\n\ndef test_parse_raises_parse_error(mocker):\n    mock_parse = mocker.patch('docstring_parser.styles.STYLES[Style.google]', side_effect=ParseError(\"Error\"))\n    with pytest.raises(ParseError):\n        parse(\"This is a test docstring.\")\n    mock_parse.assert_called_once()\n```",
+        "role": "assistant",
+        "tool_calls": null,
+        "function_call": null
+      }
+    }
+  ],
+  "created": 1778106595,
+  "model": "gpt-4o-mini-2024-07-18",
+  "object": "chat.completion",
+  "system_fingerprint": "fp_ec08ae704b",
+  "usage": {
+    "completion_tokens": 261,
+    "prompt_tokens": 2373,
+    "total_tokens": 2634,
+    "prompt_tokens_details": {
+      "cached_tokens": 1792,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default"
+}
+---- 2026-05-06T22:30:01 docstring_parser/parser.py:7-25 ----
+Too many attempts, giving up

@@ -1,2 +1,6 @@
+pip-cache/
+docker/coverup-runner.tar
+docker/coverup-runner.tar.bz2
+output/cm.gpt4o-v2/
+coverup-gpt4o-mini.log
 config/common.sh
-__pycache__/

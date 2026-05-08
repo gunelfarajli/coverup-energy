@@ -1,12 +1,38 @@
-# file: flutes/iterator.py:330-331
-# asked: {"lines": [330, 331], "branches": []}
-# gained: {"lines": [330, 331], "branches": []}
+# file: flutes/structure.py:16-32
+# asked: {"lines": [16, 32], "branches": []}
+# gained: {"lines": [16, 32], "branches": []}
 
 import pytest
-from flutes.iterator import Range
+from flutes.structure import reverse_map
 
-def test_range_iter():
-    r = Range(1, 10, 2)
-    it = iter(r)
-    assert isinstance(it, Range)
-    assert list(it) == [1, 3, 5, 7, 9]
+def test_reverse_map():
+    # Test with a simple dictionary
+    d = {'a': 2, 'b': 0, 'c': 1}
+    result = reverse_map(d)
+    assert result == ['b', 'c', 'a']
+
+    # Test with an empty dictionary
+    d = {}
+    result = reverse_map(d)
+    assert result == []
+
+    # Test with a larger dictionary
+    words = ['a', 'aardvark', 'abandon']
+    word_to_id = {word: idx for idx, word in enumerate(words)}
+    id_to_word = reverse_map(word_to_id)
+    assert words == id_to_word
+
+    # Test with non-string keys
+    d = {1: 2, 2: 0, 3: 1}
+    result = reverse_map(d)
+    assert result == [2, 3, 1]
+
+    # Test with non-consecutive ids
+    d = {'a': 10, 'b': 5, 'c': 7}
+    result = reverse_map(d)
+    assert result == ['b', 'c', 'a']
+
+    # Test with negative ids
+    d = {'a': -1, 'b': -3, 'c': -2}
+    result = reverse_map(d)
+    assert result == ['b', 'c', 'a']

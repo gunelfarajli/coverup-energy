@@ -1,21 +1,26 @@
-# file: pysnooper/tracer.py:330-331
-# asked: {"lines": [330, 331], "branches": []}
-# gained: {"lines": [330, 331], "branches": []}
+# file: pysnooper/utils.py:44-47
+# asked: {"lines": [44, 45, 46], "branches": []}
+# gained: {"lines": [44, 45, 46], "branches": []}
 
 import pytest
-from pysnooper.tracer import Tracer
+from pysnooper.utils import shitcode
 
-def test_is_internal_frame():
-    tracer = Tracer()
-    
-    class MockFrame:
-        f_code = type('code', (object,), {'co_filename': Tracer.__enter__.__code__.co_filename})
-    
-    frame = MockFrame()
-    assert tracer._is_internal_frame(frame) == True
+def test_shitcode_ascii():
+    result = shitcode("hello")
+    assert result == "hello"
 
-    class MockFrameDifferentFile:
-        f_code = type('code', (object,), {'co_filename': 'different_file.py'})
-    
-    frame_different = MockFrameDifferentFile()
-    assert tracer._is_internal_frame(frame_different) == False
+def test_shitcode_non_ascii():
+    result = shitcode("hello😊")
+    assert result == "hello?"
+
+def test_shitcode_mixed():
+    result = shitcode("hello😊world")
+    assert result == "hello?world"
+
+def test_shitcode_empty():
+    result = shitcode("")
+    assert result == ""
+
+def test_shitcode_all_non_ascii():
+    result = shitcode("😊😊😊")
+    assert result == "???"

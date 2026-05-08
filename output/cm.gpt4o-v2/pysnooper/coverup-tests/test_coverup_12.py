@@ -1,43 +1,33 @@
-# file: pysnooper/tracer.py:237-244
-# asked: {"lines": [237, 238, 239, 241, 242, 244], "branches": [[238, 239], [238, 241], [241, 242], [241, 244]]}
-# gained: {"lines": [237, 238, 239, 241, 242, 244], "branches": [[238, 239], [238, 241], [241, 242], [241, 244]]}
+# file: pysnooper/pycompat.py:90-97
+# asked: {"lines": [90, 91, 92, 93, 95, 96, 97], "branches": []}
+# gained: {"lines": [90, 91, 92, 93, 95, 96, 97], "branches": []}
 
 import pytest
-from unittest.mock import patch
-import inspect
+from pysnooper.pycompat import timedelta_parse
+import datetime as datetime_module
 
-# Assuming the Tracer class and DISABLED variable are imported from pysnooper.tracer
-from pysnooper.tracer import Tracer, DISABLED
+def test_timedelta_parse():
+    # Test with a valid input string
+    result = timedelta_parse("1:2:3.4")
+    expected = datetime_module.timedelta(hours=1, minutes=2, seconds=3, microseconds=4)
+    assert result == expected
 
-@pytest.fixture
-def tracer():
-    return Tracer()
+    # Test with another valid input string
+    result = timedelta_parse("10:20:30.400000")
+    expected = datetime_module.timedelta(hours=10, minutes=20, seconds=30, microseconds=400000)
+    assert result == expected
 
-def test_tracer_call_with_disabled(tracer):
-    with patch('pysnooper.tracer.DISABLED', True):
-        def sample_function():
-            return "sample"
-        result = tracer(sample_function)
-        assert result is sample_function
+    # Test with edge case input string
+    result = timedelta_parse("0:0:0.0")
+    expected = datetime_module.timedelta(hours=0, minutes=0, seconds=0, microseconds=0)
+    assert result == expected
 
-def test_tracer_call_with_class(tracer):
-    class SampleClass:
-        def method(self):
-            return "method"
+    # Test with maximum values
+    result = timedelta_parse("23:59:59.999999")
+    expected = datetime_module.timedelta(hours=23, minutes=59, seconds=59, microseconds=999999)
+    assert result == expected
 
-    with patch('pysnooper.tracer.DISABLED', False), \
-         patch.object(tracer, '_wrap_class', wraps=tracer._wrap_class) as mock_wrap_class:
-        result = tracer(SampleClass)
-        assert result is SampleClass
-        mock_wrap_class.assert_called_once_with(SampleClass)
-
-def test_tracer_call_with_function(tracer):
-    def sample_function():
-        return "sample"
-
-    with patch('pysnooper.tracer.DISABLED', False), \
-         patch.object(tracer, '_wrap_function', wraps=tracer._wrap_function) as mock_wrap_function:
-        result = tracer(sample_function)
-        assert result.__name__ == sample_function.__name__
-        assert result() == "sample"
-        mock_wrap_function.assert_called_once_with(sample_function)
+    # Test with minimum values
+    result = timedelta_parse("0:0:0.1")
+    expected = datetime_module.timedelta(hours=0, minutes=0, seconds=0, microseconds=1)
+    assert result == expected

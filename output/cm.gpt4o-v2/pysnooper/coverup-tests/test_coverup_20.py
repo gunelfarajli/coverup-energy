@@ -5,7 +5,6 @@
 import pytest
 from unittest.mock import MagicMock, patch
 from pysnooper.variables import CommonVariable
-from pysnooper import utils
 
 class TestCommonVariable(CommonVariable):
     def __init__(self, source, unambiguous_source, exclude):
@@ -26,36 +25,41 @@ class TestCommonVariable(CommonVariable):
 def common_variable():
     return TestCommonVariable(source="source", unambiguous_source="unambiguous_source", exclude=["exclude_key"])
 
-def test_items_with_normal_key(common_variable):
+def test_items_with_normal_keys(common_variable):
     main_value = {"key1": "value1", "key2": "value2"}
     result = common_variable._items(main_value)
     assert result == [
-        ("source", utils.get_shortish_repr(main_value)),
-        ("unambiguous_source[key1]", utils.get_shortish_repr("value1")),
-        ("unambiguous_source[key2]", utils.get_shortish_repr("value2")),
+        ("source", "{" + "'key1': 'value1', 'key2': 'value2'" + "}"),
+        ("unambiguous_source[key1]", "'value1'"),
+        ("unambiguous_source[key2]", "'value2'")
     ]
 
 def test_items_with_excluded_key(common_variable):
     main_value = {"key1": "value1", "exclude_key": "value2"}
     result = common_variable._items(main_value)
     assert result == [
-        ("source", utils.get_shortish_repr(main_value)),
-        ("unambiguous_source[key1]", utils.get_shortish_repr("value1")),
+        ("source", "{" + "'key1': 'value1', 'exclude_key': 'value2'" + "}"),
+        ("unambiguous_source[key1]", "'value1'")
     ]
 
 def test_items_with_exception_in_get_value(common_variable, monkeypatch):
     def mock_get_value(main_value, key):
-        raise Exception("mock exception")
-    
+        if key == "key2":
+            raise Exception("Test exception")
+        return main_value[key]
+
     monkeypatch.setattr(common_variable, "_get_value", mock_get_value)
-    main_value = {"key1": "value1"}
+    main_value = {"key1": "value1", "key2": "value2"}
     result = common_variable._items(main_value)
-    assert result == [("source", utils.get_shortish_repr(main_value))]
+    assert result == [
+        ("source", "{" + "'key1': 'value1', 'key2': 'value2'" + "}"),
+        ("unambiguous_source[key1]", "'value1'")
+    ]
 
 def test_safe_keys_with_exception_in_keys(common_variable, monkeypatch):
     def mock_keys(main_value):
-        raise Exception("mock exception")
-    
+        raise Exception("Test exception")
+
     monkeypatch.setattr(common_variable, "_keys", mock_keys)
     main_value = {"key1": "value1"}
     result = list(common_variable._safe_keys(main_value))
@@ -67,4 +71,4 @@ def test_format_key_not_implemented():
 
 def test_get_value_not_implemented():
     with pytest.raises(NotImplementedError):
-        CommonVariable("source")._get_value({"key": "value"}, "key")
+        CommonVariable("source")._get_value({}, "key")

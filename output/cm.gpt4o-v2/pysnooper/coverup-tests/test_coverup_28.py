@@ -1,45 +1,56 @@
-# file: pysnooper/tracer.py:49-108
-# asked: {"lines": [78, 79], "branches": []}
-# gained: {"lines": [78, 79], "branches": []}
+# file: pysnooper/tracer.py:111-133
+# asked: {"lines": [121, 123, 129, 131, 132], "branches": [[126, 129]]}
+# gained: {"lines": [121, 123, 129, 131, 132], "branches": [[126, 129]]}
 
 import pytest
-from unittest.mock import Mock, patch
+import sys
+from unittest import mock
+from pysnooper import utils, pycompat
+from pysnooper.tracer import get_write_function, FileWriter
 
-# Assuming the following imports based on the provided code
-from pysnooper.tracer import get_path_and_source_from_frame, UnavailableSource, source_and_path_cache, ipython_filename_pattern
+def test_get_write_function_none_output_unicode_error(monkeypatch):
+    # Mock sys.stderr to raise UnicodeEncodeError on first call and succeed on second call
+    class MockStderr:
+        def __init__(self):
+            self.call_count = 0
 
-def test_ipython_exception_handling(monkeypatch):
-    # Mock frame to simulate IPython environment
-    mock_frame = Mock()
-    mock_frame.f_globals = {
-        '__name__': 'test_module',
-        '__loader__': None
-    }
-    mock_frame.f_code.co_filename = '<ipython-input-1-abc>'
+        def write(self, s):
+            if self.call_count == 0:
+                self.call_count += 1
+                raise UnicodeEncodeError("mock", "mock", 1, 1, "mock")
+            else:
+                self.written = s
 
-    # Mock IPython and its methods to raise an exception
-    mock_ipython = Mock()
-    mock_ipython.history_manager.get_range.side_effect = Exception("Test Exception")
-    monkeypatch.setattr('IPython.get_ipython', Mock(return_value=mock_ipython))
+    mock_stderr = MockStderr()
+    monkeypatch.setattr(sys, 'stderr', mock_stderr)
 
-    # Ensure the function handles the exception and continues
-    result = get_path_and_source_from_frame(mock_frame)
-    assert isinstance(result[1], UnavailableSource)
+    # Mock utils.shitcode to return a specific value
+    monkeypatch.setattr(utils, 'shitcode', lambda s: 'encoded')
 
-def test_file_reading_exception_handling(monkeypatch):
-    # Mock frame to simulate file reading
-    mock_frame = Mock()
-    mock_frame.f_globals = {
-        '__name__': 'test_module',
-        '__loader__': None
-    }
-    mock_frame.f_code.co_filename = 'non_existent_file.py'
+    write = get_write_function(None, False)
+    write('test')
+    assert mock_stderr.written == 'encoded'
 
-    # Mock open to raise an IOError
-    mock_open = Mock()
-    mock_open.side_effect = IOError("Test IOError")
-    monkeypatch.setattr('builtins.open', mock_open)
+def test_get_write_function_is_path(monkeypatch):
+    # Mock FileWriter to check if it is called correctly
+    mock_file_writer = mock.Mock()
+    monkeypatch.setattr('pysnooper.tracer.FileWriter', mock_file_writer)
 
-    # Ensure the function handles the exception and continues
-    result = get_path_and_source_from_frame(mock_frame)
-    assert isinstance(result[1], UnavailableSource)
+    get_write_function('path/to/file', True)
+    mock_file_writer.assert_called_once_with('path/to/file', True)
+
+def test_get_write_function_callable_output():
+    mock_callable = mock.Mock()
+    write = get_write_function(mock_callable, False)
+    write('test')
+    mock_callable.assert_called_once_with('test')
+
+def test_get_write_function_writable_stream():
+    class MockWritableStream:
+        def write(self, s):
+            self.written = s
+
+    mock_stream = MockWritableStream()
+    write = get_write_function(mock_stream, False)
+    write('test')
+    assert mock_stream.written == 'test'

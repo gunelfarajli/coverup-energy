@@ -23,8 +23,8 @@ def test_set_thread_info_padding(tracer):
     assert result == "longer_thread_info"
     assert tracer.thread_info_padding == len("longer_thread_info")
     
-    # Test with a shorter thread info string after a longer one
+    # Test with a shorter thread info string after setting a longer one
     result = tracer.set_thread_info_padding("short")
-    expected_padding = "short".ljust(len("longer_thread_info"))
-    assert result == expected_padding  # Padded to the length of "longer_thread_info"
-    assert tracer.thread_info_padding == len("longer_thread_info")
+    expected_padding = len("longer_thread_info")
+    assert result == "short".ljust(expected_padding)  # should be padded to match the longest length
+    assert tracer.thread_info_padding == expected_padding

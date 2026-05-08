@@ -1,16 +1,25 @@
-# file: flutes/iterator.py:340-341
-# asked: {"lines": [340, 341], "branches": []}
-# gained: {"lines": [340, 341], "branches": []}
+# file: flutes/structure.py:49-57
+# asked: {"lines": [49, 50, 55, 56, 57], "branches": []}
+# gained: {"lines": [49, 50, 55, 56, 57], "branches": []}
 
 import pytest
-from flutes.iterator import Range
+from flutes.structure import _no_map_type, _NO_MAP_INSTANCE_ATTR
 
-def test_range_len():
-    r = Range(1, 10, 2)
-    assert len(r) == 4
+def test_no_map_type():
+    # Test with a built-in type, e.g., list
+    new_list_type = _no_map_type(list)
+    assert new_list_type.__name__ == '_no_maplist'
+    assert issubclass(new_list_type, list)
+    assert getattr(new_list_type(), _NO_MAP_INSTANCE_ATTR) is True
 
-    r = Range(10)
-    assert len(r) == 10
+    # Test with a user-defined class
+    class MyClass:
+        pass
 
-    r = Range(1, 10)
-    assert len(r) == 9
+    new_myclass_type = _no_map_type(MyClass)
+    assert new_myclass_type.__name__ == '_no_mapMyClass'
+    assert issubclass(new_myclass_type, MyClass)
+    assert getattr(new_myclass_type(), _NO_MAP_INSTANCE_ATTR) is True
+
+    # Clean up the cache to avoid state pollution
+    _no_map_type.cache_clear()

@@ -1,46 +1,30 @@
-# file: pysnooper/tracer.py:257-287
-# asked: {"lines": [257, 258, 260, 261, 262, 263, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 280, 281, 282, 283, 284, 285, 287], "branches": [[269, 270], [280, 281], [280, 282], [282, 283], [282, 284], [284, 285], [284, 287]]}
-# gained: {"lines": [257, 258, 260, 261, 262, 263, 265, 266, 267, 268, 269, 270, 271, 272, 275, 276, 277, 280, 281, 282, 283, 284, 285, 287], "branches": [[269, 270], [280, 281], [280, 282], [282, 283], [282, 284], [284, 285], [284, 287]]}
+# file: pysnooper/utils.py:62-64
+# asked: {"lines": [62, 64], "branches": []}
+# gained: {"lines": [62, 64], "branches": []}
 
+import re
 import pytest
-import functools
-import inspect
-from pysnooper import pycompat
-from pysnooper.tracer import Tracer
+from pysnooper.utils import normalize_repr
 
-@pytest.fixture
-def tracer():
-    return Tracer()
+DEFAULT_REPR_RE = re.compile(' at 0x[a-f0-9A-F]{4,}')
 
-def test_wrap_function_simple(tracer):
-    def simple_function(x, y):
-        return x + y
+def test_normalize_repr():
+    # Test case where the memory address is present
+    item_repr_with_address = "<object at 0x1234abcd>"
+    expected_result = "<object>"
+    assert normalize_repr(item_repr_with_address) == expected_result
 
-    wrapped_function = tracer._wrap_function(simple_function)
-    assert wrapped_function(2, 3) == 5
+    # Test case where the memory address is not present
+    item_repr_without_address = "<object>"
+    expected_result = "<object>"
+    assert normalize_repr(item_repr_without_address) == expected_result
 
-def test_wrap_function_generator(tracer):
-    def generator_function(x):
-        yield x
-        yield x + 1
+    # Test case where the memory address is in a different format
+    item_repr_different_format = "<object at 0x123>"
+    expected_result = "<object at 0x123>"
+    assert normalize_repr(item_repr_different_format) == expected_result
 
-    wrapped_function = tracer._wrap_function(generator_function)
-    gen = wrapped_function(2)
-    assert next(gen) == 2
-    assert next(gen) == 3
-
-def test_wrap_function_coroutine(tracer, monkeypatch):
-    def coroutine_function(x):
-        return x
-
-    monkeypatch.setattr(pycompat, 'iscoroutinefunction', lambda func: True)
-    with pytest.raises(NotImplementedError):
-        tracer._wrap_function(coroutine_function)
-
-def test_wrap_function_asyncgen(tracer, monkeypatch):
-    def asyncgen_function(x):
-        yield x
-
-    monkeypatch.setattr(pycompat, 'isasyncgenfunction', lambda func: True)
-    with pytest.raises(NotImplementedError):
-        tracer._wrap_function(asyncgen_function)
+    # Test case where the input is an empty string
+    item_repr_empty = ""
+    expected_result = ""
+    assert normalize_repr(item_repr_empty) == expected_result

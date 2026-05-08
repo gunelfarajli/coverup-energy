@@ -1,24 +1,19 @@
-# file: pysnooper/variables.py:13-17
-# asked: {"lines": [13, 14, 15, 17], "branches": []}
-# gained: {"lines": [13, 14, 15, 17], "branches": []}
+# file: pysnooper/pycompat.py:86-88
+# asked: {"lines": [86, 87, 88], "branches": []}
+# gained: {"lines": [86, 87, 88], "branches": []}
 
 import pytest
-from pysnooper.variables import needs_parentheses
+import datetime as datetime_module
+from pysnooper.pycompat import timedelta_format
 
-def test_needs_parentheses_no_parentheses_needed():
-    assert not needs_parentheses('a')
+def test_timedelta_format():
+    # Create a timedelta of 1 day, 2 hours, 3 minutes, 4 seconds, and 5 microseconds
+    td = datetime_module.timedelta(days=1, hours=2, minutes=3, seconds=4, microseconds=5)
+    
+    # Call the function
+    result = timedelta_format(td)
+    
+    # Verify the result
+    expected_time = (datetime_module.datetime.min + td).time().isoformat(timespec='microseconds')
+    assert result == expected_time
 
-def test_needs_parentheses_parentheses_needed():
-    assert needs_parentheses('a + b')
-
-def test_needs_parentheses_complex_expression():
-    assert needs_parentheses('a if b else c')
-
-def test_needs_parentheses_function_call():
-    assert not needs_parentheses('func(a)')
-
-def test_needs_parentheses_attribute_access():
-    assert not needs_parentheses('a.b')
-
-def test_needs_parentheses_index_access():
-    assert not needs_parentheses('a[0]')

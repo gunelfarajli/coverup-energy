@@ -1,20 +1,16 @@
-# file: pysnooper/tracer.py:289-291
-# asked: {"lines": [289, 290, 291], "branches": []}
-# gained: {"lines": [289, 290, 291], "branches": []}
+# file: pysnooper/tracer.py:330-331
+# asked: {"lines": [330, 331], "branches": []}
+# gained: {"lines": [330, 331], "branches": []}
 
 import pytest
 from unittest.mock import MagicMock
 from pysnooper.tracer import Tracer
 
-@pytest.fixture
-def tracer():
+def test_is_internal_frame():
     tracer = Tracer()
-    tracer._write = MagicMock()
-    tracer.prefix = 'TEST: '
-    return tracer
+    frame = MagicMock()
+    frame.f_code.co_filename = Tracer.__enter__.__code__.co_filename
+    assert tracer._is_internal_frame(frame) == True
 
-def test_write(tracer):
-    test_string = "Hello, World!"
-    tracer.write(test_string)
-    expected_output = f'TEST: {test_string}\n'
-    tracer._write.assert_called_once_with(expected_output)
+    frame.f_code.co_filename = "some_other_file.py"
+    assert tracer._is_internal_frame(frame) == False
